@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrivateID Chat - {{ room_name }}</title>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+    <style>
+        :root {
+            --bg-black: #05070a;
+            --bg-darkblue: #091526;
+            --panel-darkblue: #0e203b;
+            --card-dark: #070d17;
+            --accent-green: #22c55e;
+            --accent-green-dark: #15803d;
+            --text-white: #ffffff;
+            --text-muted: #9fb3c8;
+            --border-ios: rgba(255, 255, 255, 0.16);
+            --shadow-ios: 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top left, var(--bg-darkblue), var(--bg-black) 70%);
+            color: var(--text-white);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 1160px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 860px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ios-card {
+            background: linear-gradient(180deg, rgba(14, 32, 59, 0.92), rgba(7, 13, 23, 0.96));
+            border: 1px solid var(--border-ios);
+            border-radius: 22px;
+            box-shadow: var(--shadow-ios);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .ios-card-flat {
+            background: rgba(5, 7, 10, 0.72);
+            border: 1px solid var(--border-ios);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        h2, h3, h4 {
+            margin: 0 0 10px 0;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-white);
+        }
+
+        .badge-id {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.16);
+            color: var(--accent-green);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .muted {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(5, 7, 10, 0.85);
+            color: var(--text-white);
+            border: 1px solid var(--border-ios);
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--accent-green);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-ios);
+            border-radius: 14px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-white);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, var(--accent-green), var(--accent-green-dark));
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: rgba(185, 28, 28, 0.28);
+            border-color: rgba(248, 113, 113, 0.45);
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 11px;
+        }
+
+        .row-flex {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .room-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .room-tab {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-ios);
+            background: rgba(5, 7, 10, 0.75);
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .room-tab.active {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #05070a;
+        }
+
+        #chat-log {
+            height: 430px;
+            overflow-y: auto;
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid var(--border-ios);
+            background: rgba(5, 7, 10, 0.82);
+            box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.65);
+            margin-bottom: 12px;
+        }
+
+        .msg-bubble {
+            background: linear-gradient(180deg, rgba(14, 32, 59, 0.9), rgba(9, 21, 38, 0.95));
+            border: 1px solid var(--border-ios);
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .msg-sender {
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .msg-img {
+            display: block;
+            max-width: 260px;
+            max-height: 260px;
+            border-radius: 14px;
+            border: 1px solid var(--border-ios);
+            margin-top: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+        }
+
+        .composer {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .composer input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+            margin-bottom: 0;
+        }
+
+        emoji-picker {
+            position: absolute;
+            bottom: 52px;
+            right: 0;
+            display: none;
+            z-index: 30;
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+        }
+
+        emoji-picker.shown {
+            display: block;
+        }
+
+        .hidden-form {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .hidden-form.open {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- LEFT COLUMN: ACCOUNT, PROFILE, FRIENDS, BLOCK -->
+    <div>
+        <div class="ios-card">
+            <h3>Account & Private ID</h3>
+            <p class="muted">No SIM or phone number required. Every user gets a unique Private ID.</p>
+
+            {% if active_profile %}
+                <div class="ios-card-flat">
+                    <div class="row-flex" style="justify-content: space-between;">
+                        <strong>{{ active_profile.display_name }}</strong>
+                        <span class="badge-id">{{ active_profile.private_id }}</span>
+                    </div>
+                    <p class="muted" style="margin: 6px 0 0 0;">{{ active_profile.bio|default:"No bio set." }}</p>
+                </div>
+
+                <div class="row-flex">
+                    <button type="button" class="btn btn-sm" onclick="toggleEl('edit-profile-form')">Edit Profile</button>
+                    <button type="button" class="btn btn-green btn-sm" onclick="toggleEl('add-account-form')">Add Account</button>
+                    <form method="post" action="{% url 'logout_account' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next_room" value="{{ room_name }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                    </form>
+                </div>
+
+                <form method="post" action="{% url 'edit_profile' %}" id="edit-profile-form" class="hidden-form ios-card-flat">
+                    {% csrf_token %}
+                    <input type="hidden" name="next_room" value="{{ room_name }}">
+                    <label class="muted">Edit Name</label>
+                    <input type="text" name="display_name" value="{{ active_profile.display_name }}" required>
+                    <label class="muted">Private ID (Fixed)</label>
+                    <input type="text" value="{{ active_profile.private_id }}" disabled>
+                    <label class="muted">Edit Bio</label>
+                    <textarea name="bio" rows="2">{{ active_profile.bio }}</textarea>
+                    <button type="submit" class="btn btn-green btn-sm">Save Profile</button>
+                </form>
+            {% else %}
+                <p class="muted">No active account selected. Create an account below to get your Private ID.</p>
+            {% endif %}
+
+            {% if saved_profiles %}
+                <div style="margin-top: 12px;">
+                    <div class="muted" style="margin-bottom: 6px;">Saved Accounts (Switch):</div>
+                    {% for sp in saved_profiles %}
+                        <form method="post" action="{% url 'switch_account' %}" style="margin-bottom: 6px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="next_room" value="{{ room_name }}">
+                            <input type="hidden" name="private_id" value="{{ sp.private_id }}">
+                            <button type="submit" class="btn btn-sm" style="width: 100%; justify-content: space-between;">
+                                <span>{{ sp.display_name }}</span>
+                                <span class="badge-id">{{ sp.private_id }}</span>
+                            </button>
+                        </form>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'create_account' %}" id="add-account-form" class="{% if active_profile %}hidden-form{% endif %} ios-card-flat">
+                {% csrf_token %}
+                <input type="hidden" name="next_room" value="{{ room_name }}">
+                <h4>Create New Account</h4>
+                <input type="text" name="display_name" placeholder="Display Name" required>
+                <input type="text" name="private_id" placeholder="Custom Private ID (optional, e.g. ID-771122)">
+                <textarea name="bio" rows="2" placeholder="Short bio..."></textarea>
+                <button type="submit" class="btn btn-green btn-sm">Create & Activate</button>
+            </form>
+        </div>
+
+        {% if active_profile %}
+            <div class="ios-card">
+                <h3>Friends & Block</h3>
+
+                <form method="post" action="{% url 'add_friend' %}" class="row-flex" style="margin-bottom: 8px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next_room" value="{{ room_name }}">
+                    <input type="text" name="friend_private_id" placeholder="Friend Private ID (ID-...)" style="margin-bottom: 0; flex: 1;" required>
+                    <button type="submit" class="btn btn-green btn-sm">Add Friend</button>
+                </form>
+
+                <form method="post" action="{% url 'block_user' %}" class="row-flex" style="margin-bottom: 12px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next_room" value="{{ room_name }}">
+                    <input type="text" name="target_private_id" placeholder="Block Private ID (ID-...)" style="margin-bottom: 0; flex: 1;" required>
+                    <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                </form>
+
+                <div class="muted" style="margin-bottom: 6px;">Friends List:</div>
+                {% for fr in friends %}
+                    <div class="ios-card-flat">
+                        <div class="row-flex" style="justify-content: space-between;">
+                            <div>
+                                <strong>{{ fr.display_name }}</strong>
+                                <div class="badge-id">{{ fr.private_id }}</div>
+                            </div>
+                            <div class="row-flex">
+                                <a href="{% url 'start_private_chat' fr.private_id %}" class="btn btn-green btn-sm">Private Chat</a>
+                                <form method="post" action="{% url 'unfriend' %}" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next_room" value="{{ room_name }}">
+                                    <input type="hidden" name="friend_private_id" value="{{ fr.private_id }}">
+                                    <button type="submit" class="btn btn-sm">Unfriend</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if fr.bio %}
+                            <div class="muted" style="margin-top: 4px;">{{ fr.bio }}</div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p class="muted">No friends added yet.</p>
+                {% endfor %}
+
+                <div class="muted" style="margin: 10px 0 6px 0;">Blocked Users:</div>
+                {% for bl in blocked_list %}
+                    <div class="ios-card-flat row-flex" style="justify-content: space-between;">
+                        <span>{{ bl.display_name }} ({{ bl.private_id }})</span>
+                        <form method="post" action="{% url 'unblock_user' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="next_room" value="{{ room_name }}">
+                            <input type="hidden" name="target_private_id" value="{{ bl.private_id }}">
+                            <button type="submit" class="btn btn-sm">Unblock</button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p class="muted">No blocked users.</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT COLUMN: GENERAL & PRIVATE ROOMS + CHAT -->
+    <div class="ios-card">
+        <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+            <div>
+                <h2>Room: {{ room_name }}</h2>
+                <div class="muted">
+                    {% if is_general %}
+                        General Public Room — Text, Emoji, and 24-Hour Auto-Expiring Images
+                    {% else %}
+                        Private Room — Text, Emoji, and 24-Hour Auto-Expiring Images
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="room-tabs">
+            <a href="{% url 'room' 'general' %}" class="room-tab {% if room_name == 'general' %}active{% endif %}">General Room</a>
+            <a href="{% url 'room' 'private-club' %}" class="room-tab {% if room_name == 'private-club' %}active{% endif %}">Private Room</a>
+            <form method="get" onsubmit="event.preventDefault(); const v = this.custom_room.value.trim().replace(/\W+/g, '-'); if(v) window.location.href='/chat/' + v + '/';" class="row-flex" style="margin: 0;">
+                <input type="text" name="custom_room" placeholder="Enter private room name..." style="width: 190px; margin-bottom: 0; padding: 7px 11px;">
+                <button type="submit" class="btn btn-sm">Open Room</button>
+            </form>
+        </div>
+
+        {% if is_dm_blocked %}
+            <div class="ios-card-flat" style="border-color: rgba(248, 113, 113, 0.55);">
+                <strong>Messaging Disabled:</strong> A block exists between you and {{ dm_target_profile.display_name|default:"this user" }}.
+            </div>
+        {% endif %}
+
+        <div id="chat-log">
+            {% for msg in messages %}
+                <div class="msg-bubble" id="msg-{{ msg.id }}">
+                    <div class="msg-header">
+                        <div>
+                            <span class="msg-sender">{{ msg.username }}</span>
+                            {% if msg.private_id %}
+                                <span class="badge-id">{{ msg.private_id }}</span>
+                            {% endif %}
+                            <span class="muted">{{ msg.timestamp }}</span>
+                        </div>
+                        {% if not msg.is_deleted %}
+                            <button type="button" class="btn btn-danger btn-sm" onclick="requestDeleteMessage({{ msg.id }})">Delete</button>
+                        {% endif %}
+                    </div>
+                    {% if msg.is_deleted %}
+                        <div class="muted">Message deleted.</div>
+                    {% else %}
+                        {% if msg.content %}
+                            <div>{{ msg.content }}</div>
+                        {% endif %}
+                        {% if msg.has_image %}
+                            <img src="{{ msg.image_url }}" alt="Chat image" class="msg-img">
+                            <div class="row-flex" style="margin-top: 6px;">
+                                <a href="{{ msg.download_url }}" class="btn btn-green btn-sm">Download Image</a>
+                                <span class="muted">Disappears in 24h</span>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="composer">
+            <input id="chat-message-input" type="text" placeholder="Write text or pick emoji..." {% if is_dm_blocked %}disabled{% endif %}>
+            <input id="chat-image-input" type="file" accept="image/*" style="display: none;" {% if is_dm_blocked %}disabled{% endif %}>
+            <button type="button" class="btn" id="image-btn" {% if is_dm_blocked %}disabled{% endif %}>Image</button>
+            <button type="button" class="btn" id="emoji-btn" {% if is_dm_blocked %}disabled{% endif %}>Emoji</button>
+            <button type="button" class="btn btn-green" id="chat-message-submit" {% if is_dm_blocked %}disabled{% endif %}>Send</button>
+            <emoji-picker></emoji-picker>
+        </div>
+    </div>
+</div>
+
+{{ room_name|json_script:"room-name" }}
+<script>
+    const roomName = JSON.parse(document.getElementById('room-name').textContent);
+    const activeUsername = "{{ active_profile.display_name|default:'Guest'|escapejs }}";
+    const activePrivateId = "{{ active_profile.private_id|default:''|escapejs }}";
+
+    const chatLog = document.querySelector('#chat-log');
+    const messageInput = document.querySelector('#chat-message-input');
+    const imageInput = document.querySelector('#chat-image-input');
+    const imageBtn = document.querySelector('#image-btn');
+    const emojiBtn = document.querySelector('#emoji-btn');
+    const emojiPicker = document.querySelector('emoji-picker');
+    const submitBtn = document.querySelector('#chat-message-submit');
+
+    chatLog.scrollTop = chatLog.scrollHeight;
+
+    function toggleEl(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('open');
+    }
+
+    emojiBtn.addEventListener('click', () => {
+        emojiPicker.classList.toggle('shown');
+    });
+
+    emojiPicker.addEventListener('emoji-click', event => {
+        messageInput.value += event.detail.unicode;
+        messageInput.focus();
+    });
+
+    const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+    const chatSocket = new WebSocket(`${wsScheme}://${window.location.host}/ws/chat/${roomName}/`);
+
+    function renderMessageBubble(data) {
+        if (document.getElementById(`msg-${data.id}`)) return;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.id = `msg-${data.id}`;
+
+        const header = document.createElement('div');
+        header.className = 'msg-header';
+
+        const left = document.createElement('div');
+        const senderSpan = document.createElement('span');
+        senderSpan.className = 'msg-sender';
+        senderSpan.textContent = data.username;
+        left.appendChild(senderSpan);
+
+        if (data.private_id) {
+            const pidBadge = document.createElement('span');
+            pidBadge.className = 'badge-id';
+            pidBadge.style.marginLeft = '6px';
+            pidBadge.textContent = data.private_id;
+            left.appendChild(pidBadge);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => requestDeleteMessage(data.id);
+
+        header.appendChild(left);
+        header.appendChild(delBtn);
+        bubble.appendChild(header);
+
+        if (data.is_deleted) {
+            const delText = document.createElement('div');
+            delText.className = 'muted';
+            delText.textContent = 'Message deleted.';
+            bubble.appendChild(delText);
+        } else {
+            if (data.content) {
+                const bodyText = document.createElement('div');
+                bodyText.textContent = data.content;
+                bubble.appendChild(bodyText);
+            }
+            if (data.image_url) {
+                const img = document.createElement('img');
+                img.src = data.image_url;
+                img.alt = 'Chat image';
+                img.className = 'msg-img';
+                bubble.appendChild(img);
+
+                const actions = document.createElement('div');
+                actions.className = 'row-flex';
+                actions.style.marginTop = '6px';
+
+                if (data.download_url) {
+                    const dlLink = document.createElement('a');
+                    dlLink.href = data.download_url;
+                    dlLink.className = 'btn btn-green btn-sm';
+                    dlLink.textContent = 'Download Image';
+                    actions.appendChild(dlLink);
+                }
+
+                const expSpan = document.createElement('span');
+                expSpan.className = 'muted';
+                expSpan.textContent = data.expires_text || 'Disappears in 24h';
+                actions.appendChild(expSpan);
+
+                bubble.appendChild(actions);
+            }
+        }
+
+        chatLog.appendChild(bubble);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function markMessageDeleted(msgId) {
+        const bubble = document.getElementById(`msg-${msgId}`);
+        if (!bubble) return;
+        const header = bubble.querySelector('.msg-header');
+        bubble.innerHTML = '';
+        if (header) {
+            const delBtn = header.querySelector('button');
+            if (delBtn) delBtn.remove();
+            bubble.appendChild(header);
+        }
+        const notice = document.createElement('div');
+        notice.className = 'muted';
+        notice.textContent = 'Message deleted.';
+        bubble.appendChild(notice);
+    }
+
+    function requestDeleteMessage(msgId) {
+        chatSocket.send(JSON.stringify({
+            action: 'delete',
+            message_id: msgId,
+            private_id: activePrivateId
+        }));
+    }
+
+    chatSocket.onmessage = function(e) {
+        const packet = JSON.parse(e.data);
+        if (packet.type === 'message') {
+            renderMessageBubble(packet.message);
+        } else if (packet.type === 'delete') {
+            markMessageDeleted(packet.message_id);
+        } else if (packet.type === 'error') {
+            alert(packet.error);
+        }
+    };
+
+    submitBtn.onclick = function() {
+        const message = messageInput.value.trim();
+        if (!message) return;
+        chatSocket.send(JSON.stringify({
+            action: 'message',
+            message: message,
+            username: activeUsername,
+            private_id: activePrivateId
+        }));
+        messageInput.value = '';
+        emojiPicker.classList.remove('shown');
+    };
+
+    messageInput.onkeyup = function(e) {
+        if (e.key === 'Enter') submitBtn.click();
+    };
+
+    imageBtn.addEventListener('click', () => imageInput.click());
+
+    imageInput.addEventListener('change', async function() {
+        const file = imageInput.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('caption', messageInput.value.trim());
+        formData.append('username', activeUsername);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        const resp = await fetch(`/upload-image/${roomName}/`, {
+            method: 'POST',
+            body: formData
+        });
+
+        if (resp.ok) {
+            const data = await resp.json();
+            messageInput.value = '';
+            imageInput.value = '';
+            chatSocket.send(JSON.stringify({
+                action: 'image_uploaded',
+                message_id: data.id
+            }));
+        } else {
+            alert('Image upload failed.');
+        }
+    });
+</script>
+</body>
+</html>

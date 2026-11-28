@@ -1,0 +1,260 @@
+import uuid
+from datetime import timedelta
+from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.utils import timezone
+
+
+def generate_sequential_private_id():
+    last = SProfile.objects.order_by('-id').first()
+    next_num = (last.id + 1) if last else 1
+    while True:
+        candidate = f"Stalk-{next_num:06d}"
+        if not SProfile.objects.filter(private_id=candidate).exists():
+            return candidate
+        next_num += 1
+
+
+def generate_invite_code():
+    return uuid.uuid4().hex[:10]
+
+
+class SProfile(models.Model):
+    ROLE_USER = 'user'
+    ROLE_ADMIN = 'admin'
+    ROLE_CREATOR = 'creator'
+    ROLE_BOT = 'bot'
+    ROLE_CHOICES = [
+        (ROLE_USER, 'User'),
+        (ROLE_ADMIN, 'Admin'),
+        (ROLE_CREATOR, 'Creator'),
+        (ROLE_BOT, 'Bot'),
+    ]
+
+    GENDER_UNSET = ''
+    GENDER_MALE = 'male'
+    GENDER_FEMALE = 'female'
+    GENDER_OTHER = 'other'
+    GENDER_CHOICES = [
+        (GENDER_UNSET, 'Not specified'),
+        (GENDER_MALE, 'Male'),
+        (GENDER_FEMALE, 'Female'),
+        (GENDER_OTHER, 'Other'),
+    ]
+
+    private_id = models.CharField(max_length=24, unique=True, default=generate_sequential_private_id, editable=False)
+    name = models.CharField(max_length=80)
+    email = models.EmailField(unique=True)
+    password_hash = models.CharField(max_length=255)
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    bio = models.TextField(blank=True, default="")
+    gender = models.CharField(max_length=16, choices=GENDER_CHOICES, blank=True, default="")
+    birthday = models.DateField(blank=True, null=True)
+    role = models.CharField(max_length=16, choices=ROLE_CHOICES, default=ROLE_USER)
+    is_banned = models.BooleanField(default=False)
+    warning_count = models.PositiveIntegerField(default=0)
+    last_active_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def set_password(self, raw_password):
+        self.password_hash = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return check_password(raw_password, self.password_hash)
+
+    @property
+    def is_creator(self):
+        return self.role == self.ROLE_CREATOR
+
+    @property
+    def is_admin(self):
+        return self.role in {self.ROLE_ADMIN, self.ROLE_CREATOR}
+
+    @property
+    def is_bot(self):
+        return self.role == self.ROLE_BOT
+
+    @property
+    def initial(self):
+        cleaned = (self.name or "S").strip()
+        return cleaned[0].upper() if cleaned else "S"
+
+    def __str__(self):
+        return f"{self.name} ({self.private_id}) [{self.role}]"
+
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def ensure_sprofile_for_django_user(sender, instance, created, **kwargs):
+    if not created:
+        return
+    email = (instance.email or f"{instance.username}@stalk.local").strip().lower()
+    if SProfile.objects.filter(email=email).exists():
+        return
+    display = instance.get_full_name().strip() or instance.username
+    p = SProfile(
+        name=display,
+        email=email,
+        password_hash=instance.password,
+        role=SProfile.ROLE_ADMIN if instance.is_superuser else SProfile.ROLE_USER,
+    )
+    p.save()
+
+
+class RandomMatchSession(models.Model):
+    STATUS_WAITING = 'waiting'
+    STATUS_MATCHED = 'matched'
+    STATUS_ENDED = 'ended'
+
+    user = models.ForeignKey(SProfile, related_name='random_sessions', on_delete=models.CASCADE)
+    anon_label = models.CharField(max_length=40)
+    gender = models.CharField(max_length=16, blank=True, default="")
+    interested_in = models.CharField(max_length=16, default="all")
+    status = models.CharField(max_length=16, default=STATUS_WAITING)
+    room_slug = models.CharField(max_length=140, blank=True, default="")
+    matched_profile = models.ForeignKey(SProfile, related_name='matched_with_sessions', on_delete=models.SET_NULL, null=True, blank=True)
+    matched_anon_label = models.CharField(max_length=40, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class FriendRequest(models.Model):
+    STATUS_PENDING = 'pending'
+    STATUS_ACCEPTED = 'accepted'
+    STATUS_DECLINED = 'declined'
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'Pending'),
+        (STATUS_ACCEPTED, 'Accepted'),
+        (STATUS_DECLINED, 'Declined'),
+    ]
+
+    sender = models.ForeignKey(SProfile, related_name='sent_reqs', on_delete=models.CASCADE)
+    receiver = models.ForeignKey(SProfile, related_name='recv_reqs', on_delete=models.CASCADE)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('sender', 'receiver')
+
+
+class Friendship(models.Model):
+    user = models.ForeignKey(SProfile, related_name='friends_set', on_delete=models.CASCADE)
+    friend = models.ForeignKey(SProfile, related_name='friend_of_set', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'friend')
+
+
+class BlockedAccount(models.Model):
+    blocker = models.ForeignKey(SProfile, related_name='blocking_set', on_delete=models.CASCADE)
+    blocked = models.ForeignKey(SProfile, related_name='blocked_by_set', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('blocker', 'blocked')
+
+
+class ChatRoom(models.Model):
+    KIND_PUBLIC = 'public'
+    KIND_GROUP = 'group'
+    KIND_BOT = 'bot'
+    KIND_CHOICES = [
+        (KIND_PUBLIC, 'Public'),
+        (KIND_GROUP, 'Group'),
+        (KIND_BOT, 'Bot'),
+    ]
+
+    slug = models.CharField(max_length=80, unique=True)
+    title = models.CharField(max_length=100)
+    bio = models.TextField(blank=True, default="")
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default=KIND_GROUP)
+    invite_code = models.CharField(max_length=32, unique=True, default=generate_invite_code)
+    owner = models.ForeignKey(SProfile, related_name='owned_rooms', on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def initial(self):
+        cleaned = (self.title or "G").strip()
+        return cleaned[0].upper() if cleaned else "G"
+
+    def __str__(self):
+        return f"{self.title} ({self.slug})"
+
+
+class GroupMembership(models.Model):
+    room = models.ForeignKey(ChatRoom, related_name='memberships', on_delete=models.CASCADE)
+    member = models.ForeignKey(SProfile, related_name='group_memberships', on_delete=models.CASCADE)
+    is_banned = models.BooleanField(default=False)
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('room', 'member')
+
+
+class ChatPrefs(models.Model):
+    owner = models.ForeignKey(SProfile, related_name='chat_prefs', on_delete=models.CASCADE)
+    room_key = models.CharField(max_length=140)
+    is_pinned = models.BooleanField(default=False)
+    is_muted = models.BooleanField(default=False)
+    is_hidden = models.BooleanField(default=False)
+    last_read_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = ('owner', 'room_key')
+
+
+class UserWarning(models.Model):
+    recipient = models.ForeignKey(SProfile, related_name='warnings', on_delete=models.CASCADE)
+    issued_by = models.ForeignKey(SProfile, related_name='issued_warnings', on_delete=models.SET_NULL, null=True, blank=True)
+    reason = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class OfficialBotMessage(models.Model):
+    bot_profile = models.ForeignKey(SProfile, related_name='bot_sent', on_delete=models.SET_NULL, null=True, blank=True)
+    sender_admin = models.ForeignKey(SProfile, related_name='bot_dispatches', on_delete=models.SET_NULL, null=True, blank=True)
+    recipient = models.ForeignKey(SProfile, related_name='bot_inbox', on_delete=models.CASCADE, null=True, blank=True)
+    is_broadcast = models.BooleanField(default=False)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class Message(models.Model):
+    room_name = models.CharField(max_length=140)
+    sender = models.ForeignKey(SProfile, related_name='messages', on_delete=models.CASCADE, null=True, blank=True)
+    sender_name = models.CharField(max_length=100)
+    sender_private_id = models.CharField(max_length=24, blank=True, default="")
+    sender_role = models.CharField(max_length=16, default=SProfile.ROLE_USER)
+    reply_to_text = models.CharField(max_length=200, blank=True, default="")
+    content = models.TextField(blank=True, default="")
+    image = models.ImageField(upload_to='chat_images/', blank=True, null=True)
+    image_expires_at = models.DateTimeField(blank=True, null=True)
+    is_edited = models.BooleanField(default=False)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['timestamp']
+
+    def save(self, *args, **kwargs):
+        if self.image and not self.image_expires_at:
+            self.image_expires_at = timezone.now() + timedelta(hours=24)
+        super().save(*args, **kwargs)
+
+    def expire_image_if_needed(self):
+        if self.image and self.image_expires_at and timezone.now() >= self.image_expires_at:
+            self.image.delete(save=False)
+            self.image = None
+            self.image_expires_at = None
+            self.save(update_fields=['image', 'image_expires_at'])
+            return True
+        return False
+
+    @property
+    def has_active_image(self):
+        self.expire_image_if_needed()
+        return bool(self.image)
