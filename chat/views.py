@@ -1,6 +1,7 @@
 import re
 import uuid
 from datetime import datetime, timedelta
+from django.db import IntegrityError
 from django.db.models import Q
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -22,52 +23,60 @@ from .models import (
 
 
 def _ensure_system_defaults():
-    creator, created = SProfile.objects.get_or_create(
-        email='creator@stalk.local',
-        defaults={
-            'name': 'Creator',
-            'bio': 'S_talk Creator Account',
-            'role': SProfile.ROLE_CREATOR,
-        }
-    )
-    if created:
-        creator.set_password('creator1234')
-        creator.save()
-    elif creator.role != SProfile.ROLE_CREATOR:
-        creator.role = SProfile.ROLE_CREATOR
-        creator.save(update_fields=['role'])
+    try:
+        creator = SProfile.objects.filter(email='creator@stalk.local').first()
+        if not creator:
+            creator = SProfile(
+                name='Creator',
+                email='creator@stalk.local',
+                bio='S_talk Creator Account',
+                role=SProfile.ROLE_CREATOR,
+            )
+            creator.set_password('creator1234')
+            creator.save()
+        elif creator.role != SProfile.ROLE_CREATOR:
+            creator.role = SProfile.ROLE_CREATOR
+            creator.save(update_fields=['role'])
 
-    bot_profile, _ = SProfile.objects.get_or_create(
-        email='official-bot@stalk.local',
-        defaults={
-            'name': 'S_talk official',
-            'password_hash': 'bot-account-no-login',
-            'bio': 'Official S_talk Service Bot',
-            'role': SProfile.ROLE_BOT,
-        }
-    )
-    if bot_profile.role != SProfile.ROLE_BOT:
-        bot_profile.role = SProfile.ROLE_BOT
-        bot_profile.save(update_fields=['role'])
+        bot_profile = SProfile.objects.filter(email='official-bot@stalk.local').first()
+        if not bot_profile:
+            bot_profile = SProfile(
+                name='S_talk official',
+                email='official-bot@stalk.local',
+                password_hash='bot-account-no-login',
+                bio='Official S_talk Service Bot',
+                role=SProfile.ROLE_BOT,
+            )
+            bot_profile.save()
+        elif bot_profile.role != SProfile.ROLE_BOT:
+            bot_profile.role = SProfile.ROLE_BOT
+            bot_profile.save(update_fields=['role'])
 
-    ChatRoom.objects.get_or_create(
-        slug='general',
-        defaults={'title': 'General', 'bio': 'Public chat room for everyone', 'kind': ChatRoom.KIND_PUBLIC}
-    )
-    bot_room, _ = ChatRoom.objects.get_or_create(
-        slug='bot_official',
-        defaults={
-            'title': 'S_talk official',
-            'bio': 'Official S_talk announcements',
-            'kind': ChatRoom.KIND_BOT,
-            'owner': bot_profile,
-        }
-    )
-    return creator, bot_profile, bot_room
+        ChatRoom.objects.get_or_create(
+            slug='general',
+            defaults={'title': 'General', 'bio': 'Public chat room for everyone', 'kind': ChatRoom.KIND_PUBLIC}
+        )
+        bot_room, _ = ChatRoom.objects.get_or_create(
+            slug='bot_official',
+            defaults={
+                'title': 'S_talk official',
+                'bio': 'Official S_talk announcements',
+                'kind': ChatRoom.KIND_BOT,
+                'owner': bot_profile,
+            }
+        )
+        return creator, bot_profile, bot_room
+    except IntegrityError:
+        creator = SProfile.objects.filter(email='creator@stalk.local').first()
+        bot_profile = SProfile.objects.filter(email='official-bot@stalk.local').first()
+        bot_room = ChatRoom.objects.filter(slug='bot_official').first()
+        return creator, bot_profile, bot_room
 
 
 def _get_saved_ids(request):
     ids = request.session.get('stalk_saved_ids', [])
+    if not isinstance(ids, list):
+        return []
     return [pid for pid in ids if SProfile.objects.filter(private_id=pid).exclude(role=SProfile.ROLE_BOT).exists()]
 
 
@@ -160,8 +169,8 @@ def _build_home_lists(active_profile):
     general_last = Message.objects.filter(room_name='general').order_by('-timestamp').first()
     general_preview = general_last.content if (general_last and general_last.content) else ("Photo" if (general_last and general_last.has_active_image) else "Public chat for everyone")
 
-    bot_pref = prefs.get(bot_room.slug)
-    bot_last = Message.objects.filter(room_name=bot_room.slug).order_by('-timestamp').first()
+    bot_pref = prefs.get(bot_room.slug) if bot_room else None
+    bot_last = Message.objects.filter(room_name=bot_room.slug).order_by('-timestamp').first() if bot_room else None
     bot_preview = bot_last.content if (bot_last and bot_last.content) else "Official updates"
 
     group_items = []
@@ -184,7 +193,7 @@ def _build_home_lists(active_profile):
 
     any_unread = (
         _has_unread_dot('general', general_pref)
-        or _has_unread_dot(bot_room.slug, bot_pref)
+        or (bot_room and _has_unread_dot(bot_room.slug, bot_pref))
         or any(x['unread_dot'] for x in dm_threads)
         or any(x['unread_dot'] for x in group_items)
     )
@@ -199,7 +208,7 @@ def _build_home_lists(active_profile):
         bot_preview,
         bool(bot_pref and bot_pref.is_pinned),
         bool(bot_pref and bot_pref.is_muted),
-        _has_unread_dot(bot_room.slug, bot_pref),
+        bool(bot_room and _has_unread_dot(bot_room.slug, bot_pref)),
         dm_threads,
         group_items,
         blocked_ids,
@@ -377,7 +386,6 @@ def skip_random_match(request, room_name):
     interested_in = curr.interested_in if curr else 'all'
     RandomMatchSession.objects.filter(room_slug=room_name).update(status=RandomMatchSession.STATUS_ENDED)
 
-    # Re-enter matching queue immediately
     my_sess = RandomMatchSession.objects.create(
         user=active,
         anon_label=f"Anonymous #{uuid.uuid4().hex[:4].upper()}",
@@ -764,7 +772,7 @@ def user_profile_detail(request, private_id):
     is_friend = Friendship.objects.filter(user=active_profile, friend=target).exists()
     is_pending = FriendRequest.objects.filter(sender=active_profile, receiver=target, status=FriendRequest.STATUS_PENDING).exists()
     _, bot_profile, bot_room = _ensure_system_defaults()
-    target_chat_slug = bot_room.slug if target.is_bot else _dm_slug(active_profile.private_id, target.private_id)
+    target_chat_slug = bot_room.slug if (target.is_bot and bot_room) else _dm_slug(active_profile.private_id, target.private_id)
     return render(request, 'chat/app.html', {
         'screen': 'user_detail',
         'theme': _get_theme(request),
@@ -797,7 +805,7 @@ def chat_room(request, room_name):
     dm_partner = None
     group_room = None
     is_dm = False
-    is_bot_room = (room_name == bot_room.slug)
+    is_bot_room = bool(bot_room and room_name == bot_room.slug)
     is_random_room = room_name.startswith('rnd_')
     matched_partner = None
     matched_anon_label = "Anonymous"
@@ -816,7 +824,7 @@ def chat_room(request, room_name):
         header_title = "General"
         header_sub = "Public chat room for everyone"
         header_initial = "G"
-    elif is_bot_room:
+    elif is_bot_room and bot_profile:
         header_title = bot_profile.name
         header_sub = "Official Service Bot"
         header_initial = bot_profile.initial
@@ -991,6 +999,8 @@ def admin_bot_dispatch(request):
         return redirect('/app/home/')
 
     _, bot_profile, _ = _ensure_system_defaults()
+    if not bot_profile:
+        return redirect('/app/admin/')
     scope = request.POST.get('scope', 'all')
     target_pid = (request.POST.get('target_private_id') or '').strip()
     content = (request.POST.get('content') or '').strip()
