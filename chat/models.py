@@ -1,6 +1,7 @@
+import math
 import random
 import string
-import uuid
+import threading
 from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -9,6 +10,8 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
+
+_sync_local = threading.local()
 
 
 def generate_sequential_private_id():
@@ -27,6 +30,36 @@ def generate_short_invite_code():
         code = ''.join(random.choices(chars, k=8))
         if not ChatRoom.objects.filter(invite_code=code).exists():
             return code
+
+
+def calculate_dating_match_score(user_a, user_b, pref_a='all', pref_b='all'):
+    score = 20.0
+    ga = (user_a.gender or '').lower()
+    gb = (user_b.gender or '').lower()
+    pa = (pref_a or 'all').lower()
+    pb = (pref_b or 'all').lower()
+
+    if pa == 'all' or (gb and pa == gb):
+        score += 12.5
+    if pb == 'all' or (ga and pb == ga):
+        score += 12.5
+
+    if user_a.birthday and user_b.birthday:
+        years_diff = abs((user_a.birthday - user_b.birthday).days) / 365.25
+        score += 30.0 * math.exp(-((years_diff ** 2) / (2.0 * (4.0 ** 2))))
+    else:
+        score += 15.0
+
+    words_a = {w.strip().lower() for w in (user_a.bio or '').split() if len(w.strip()) > 2}
+    words_b = {w.strip().lower() for w in (user_b.bio or '').split() if len(w.strip()) > 2}
+    if words_a and words_b:
+        union = len(words_a | words_b)
+        jaccard = (len(words_a & words_b) / union) if union else 0.0
+        score += 25.0 * (0.35 + 0.65 * jaccard)
+    else:
+        score += 10.0
+
+    return round(min(99.9, max(35.0, score)), 1)
 
 
 class SProfile(models.Model):
@@ -94,63 +127,100 @@ class SProfile(models.Model):
 
 
 def sync_auth_user_for_profile(profile, raw_password=None):
-    UserModel = get_user_model()
-    username = profile.private_id.lower()
-    user = UserModel.objects.filter(email=profile.email).first() or UserModel.objects.filter(username=username).first()
-    if not user:
-        user = UserModel(username=username, email=profile.email, first_name=profile.name[:30])
-        if raw_password:
-            user.set_password(raw_password)
+    if getattr(_sync_local, 'active', False):
+        return
+    _sync_local.active = True
+    try:
+        UserModel = get_user_model()
+        username = profile.private_id.lower()
+        user = UserModel.objects.filter(email=profile.email).first() or UserModel.objects.filter(username=username).first()
+        if not user:
+            user = UserModel(username=username, email=profile.email, first_name=profile.name[:30])
+            if raw_password:
+                user.set_password(raw_password)
+            else:
+                user.password = profile.password_hash
         else:
-            user.password = profile.password_hash
-    else:
-        user.email = profile.email
-        user.first_name = profile.name[:30]
-        if raw_password:
-            user.set_password(raw_password)
-    if profile.is_admin:
-        user.is_staff = True
-        if profile.is_creator:
-            user.is_superuser = True
-    user.save()
+            user.email = profile.email
+            user.first_name = profile.name[:30]
+            if raw_password:
+                user.set_password(raw_password)
+        if profile.is_admin:
+            user.is_staff = True
+            if profile.is_creator:
+                user.is_superuser = True
+        user.save()
+    finally:
+        _sync_local.active = False
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def ensure_sprofile_for_django_user(sender, instance, created, **kwargs):
-    email = (instance.email or f"{instance.username}@stalk.local").strip().lower()
-    display = instance.get_full_name().strip() or instance.first_name.strip() or instance.username
-    is_first_profile = not SProfile.objects.exclude(role=SProfile.ROLE_BOT).exists()
-    assigned_role = SProfile.ROLE_CREATOR if (instance.is_superuser or is_first_profile) else (SProfile.ROLE_ADMIN if instance.is_staff else SProfile.ROLE_USER)
-
-    profile = SProfile.objects.filter(email=email).first()
-    if not profile:
-        profile = SProfile(
-            name=display,
-            email=email,
-            password_hash=instance.password,
-            role=assigned_role,
+    if getattr(_sync_local, 'active', False):
+        return
+    _sync_local.active = True
+    try:
+        email = (instance.email or f"{instance.username}@stalk.local").strip().lower()
+        display = instance.get_full_name().strip() or instance.first_name.strip() or instance.username
+        is_first_profile = not SProfile.objects.exclude(role=SProfile.ROLE_BOT).exists()
+        assigned_role = (
+            SProfile.ROLE_CREATOR
+            if (instance.is_superuser or is_first_profile)
+            else (SProfile.ROLE_ADMIN if instance.is_staff else SProfile.ROLE_USER)
         )
-        profile.save()
-    else:
-        profile.name = display
-        if assigned_role == SProfile.ROLE_CREATOR:
-            profile.role = SProfile.ROLE_CREATOR
-        profile.save(update_fields=['name', 'role'])
+
+        profile = SProfile.objects.filter(email=email).first()
+        if not profile:
+            profile = SProfile(
+                name=display,
+                email=email,
+                password_hash=instance.password,
+                role=assigned_role,
+            )
+            profile.save()
+        else:
+            profile.name = display
+            if assigned_role == SProfile.ROLE_CREATOR:
+                profile.role = SProfile.ROLE_CREATOR
+            profile.save(update_fields=['name', 'role'])
+    finally:
+        _sync_local.active = False
+
+
+class StatusNote(models.Model):
+    author = models.ForeignKey(SProfile, related_name='status_notes', on_delete=models.CASCADE)
+    text = models.CharField(max_length=120)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(hours=24)
+        super().save(*args, **kwargs)
+
+    @property
+    def is_active(self):
+        return timezone.now() < self.expires_at
 
 
 class RandomMatchSession(models.Model):
+    MODE_DATING = 'dating'
+    MODE_RANDOM = 'random'
     STATUS_WAITING = 'waiting'
     STATUS_MATCHED = 'matched'
     STATUS_ENDED = 'ended'
 
+    mode = models.CharField(max_length=16, default=MODE_DATING)
     user = models.ForeignKey(SProfile, related_name='random_sessions', on_delete=models.CASCADE)
     anon_label = models.CharField(max_length=40)
     gender = models.CharField(max_length=16, blank=True, default="")
     interested_in = models.CharField(max_length=16, default="all")
+    match_score = models.FloatField(default=0.0)
     status = models.CharField(max_length=16, default=STATUS_WAITING)
     room_slug = models.CharField(max_length=140, blank=True, default="")
     matched_profile = models.ForeignKey(SProfile, related_name='matched_with_sessions', on_delete=models.SET_NULL, null=True, blank=True)
     matched_anon_label = models.CharField(max_length=40, blank=True, default="")
+    reveal_requested = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
 
@@ -276,6 +346,7 @@ class Message(models.Model):
     view_seconds = models.PositiveIntegerField(default=0)
     viewed_once = models.BooleanField(default=False)
     image_expires_at = models.DateTimeField(blank=True, null=True)
+    reactions_json = models.JSONField(default=dict, blank=True)
     is_edited = models.BooleanField(default=False)
     timestamp = models.DateTimeField(auto_now_add=True)
 

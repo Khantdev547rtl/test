@@ -286,18 +286,20 @@ def login_post(request):
 @require_POST
 @require_POST
 def post_status_note(request):
-    active = _get_active_profile(request)
-    if active:
-        note_text = (request.POST.get('note_text') or '').strip()[:120]
-        if note_text:
-            StatusNote.objects.filter(author=active).delete()
-            StatusNote.objects.create(
-                author=active,
-                text=note_text,
-                expires_at=timezone.now() + timedelta(hours=24),
-            )
+    try:
+        active = _get_active_profile(request)
+        if active:
+            note_text = (request.POST.get('note_text') or '').strip()[:120]
+            if note_text:
+                StatusNote.objects.filter(author=active).delete()
+                StatusNote.objects.create(
+                    author=active,
+                    text=note_text,
+                    expires_at=timezone.now() + timedelta(hours=24),
+                )
+    except Exception:
+        pass
     return redirect('/app/home/')
-
 
 def start_add_account(request):
     request.session['stalk_adding_account'] = True
@@ -329,6 +331,67 @@ def logout_account(request):
     request.session.pop('stalk_active_id', None)
     return redirect('auth_mode', mode='login')
 
+
+@require_POST
+def start_dating_match(request):
+    active = _get_active_profile(request)
+    if not active:
+        return redirect('auth_mode', mode='login')
+
+    interested_in = (request.POST.get('interested_in') or 'all').strip().lower()
+    if interested_in not in {'all', 'male', 'female'}:
+        interested_in = 'all'
+
+    RandomMatchSession.objects.filter(
+        user=active,
+        mode=RandomMatchSession.MODE_DATING,
+        status=RandomMatchSession.STATUS_WAITING,
+    ).delete()
+
+    my_sess = RandomMatchSession.objects.create(
+        mode=RandomMatchSession.MODE_DATING,
+        user=active,
+        anon_label=f"Match #{uuid.uuid4().hex[:4].upper()}",
+        gender=active.gender or "",
+        interested_in=interested_in,
+        status=RandomMatchSession.STATUS_WAITING,
+    )
+
+    candidates = RandomMatchSession.objects.filter(
+        mode=RandomMatchSession.MODE_DATING,
+        status=RandomMatchSession.STATUS_WAITING,
+    ).exclude(user=active).select_related('user').order_by('updated_at')
+
+    best_cand = None
+    best_score = -1.0
+    for cand in candidates:
+        my_ok = (interested_in == 'all') or (cand.gender == interested_in)
+        their_ok = (cand.interested_in == 'all') or (not active.gender) or (active.gender == cand.interested_in)
+        if my_ok and their_ok:
+            pts = calculate_dating_match_score(active, cand.user, interested_in, cand.interested_in)
+            if pts > best_score:
+                best_score = pts
+                best_cand = cand
+
+    if best_cand:
+        room_slug = f"date_{uuid.uuid4().hex[:12]}"
+        my_sess.status = RandomMatchSession.STATUS_MATCHED
+        my_sess.room_slug = room_slug
+        my_sess.match_score = best_score
+        my_sess.matched_profile = best_cand.user
+        my_sess.matched_anon_label = best_cand.anon_label
+        my_sess.save()
+
+        best_cand.status = RandomMatchSession.STATUS_MATCHED
+        best_cand.room_slug = room_slug
+        best_cand.match_score = best_score
+        best_cand.matched_profile = active
+        best_cand.matched_anon_label = my_sess.anon_label
+        best_cand.save()
+
+        return redirect('chat_room', room_name=room_slug)
+
+    return redirect(f"/app/home/?dating_waiting=1&interest={interested_in}")
 
 @require_POST
 def start_random_match(request):

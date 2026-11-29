@@ -6,7 +6,7 @@ from django.views.static import serve
 
 
 def pwa_manifest(request):
-    manifest_json = """{
+    manifest_json = '''{
   "name": "S_talk",
   "short_name": "S_talk",
   "start_url": "/",
@@ -20,23 +20,17 @@ def pwa_manifest(request):
       "type": "image/svg+xml"
     }
   ]
-}"""
+}'''
     return HttpResponse(manifest_json, content_type="application/manifest+json")
 
 
 def service_worker(request):
-    sw_js = """
+    sw_js = '''
 const CACHE_NAME = 'stalk-pwa-v1';
-self.addEventListener('install', event => {
-  self.skipWaiting();
-});
-self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
-});
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-});
-"""
+self.addEventListener('install', event => { self.skipWaiting(); });
+self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', event => { if (event.request.method !== 'GET') return; });
+'''
     return HttpResponse(sw_js, content_type="application/javascript")
 
 

@@ -12,6 +12,7 @@ urlpatterns = [
     path('account/logout/', views.logout_account, name='logout_account'),
     path('account/profile/update/', views.update_my_profile, name='update_my_profile'),
     path('app/<str:tab>/', views.tab_view, name='tab_view'),
+    path('dating/find/', views.start_dating_match, name='start_dating_match'),
     path('random/find/', views.start_random_match, name='start_random_match'),
     path('random/<str:room_name>/skip/', views.skip_random_match, name='skip_random_match'),
     path('friend/request/send/', views.send_friend_request, name='send_friend_request'),

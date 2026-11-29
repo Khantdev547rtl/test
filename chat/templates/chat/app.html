@@ -86,6 +86,11 @@
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
+        @keyframes logoPulseSubtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
         .app-shell {
             width: 100%;
             min-height: 100dvh;
@@ -94,7 +99,7 @@
             flex-direction: column;
             background-color: var(--bg-main);
             overflow: hidden;
-            animation: iosFadeSlideUp 0.25s var(--ease-ios);
+            animation: iosFadeSlideUp 0.28s var(--ease-ios);
         }
 
         .ios26-header {
@@ -219,7 +224,7 @@
             display: none;
             opacity: 0;
             transform: translateY(6px);
-            transition: opacity 0.2s var(--ease-ios), transform 0.24s var(--spring);
+            transition: opacity 0.24s var(--ease-ios), transform 0.28s var(--spring);
         }
 
         .tab-panel.active-panel {
@@ -291,9 +296,10 @@
         }
 
         .avatar-lg {
-            width: 68px;
-            height: 68px;
-            font-size: 26px;
+            width: 72px;
+            height: 72px;
+            font-size: 28px;
+            animation: logoPulseSubtle 1.2s var(--ease-ios) infinite;
         }
 
         .tile-meta {
@@ -436,9 +442,7 @@
             outline: none;
         }
 
-        input:focus, textarea:focus, select:focus {
-            border-color: var(--accent);
-        }
+        input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
         .btn {
             display: inline-flex;
@@ -544,7 +548,7 @@
             left: 5px;
             border-radius: 999px;
             background-color: var(--accent);
-            transition: transform 0.3s var(--spring), width 0.3s var(--spring);
+            transition: transform 0.32s var(--spring), width 0.32s var(--spring);
             z-index: 1;
         }
 
@@ -579,7 +583,8 @@
             align-items: center;
             text-align: center;
             padding: 24px;
-            transition: opacity 0.25s var(--ease-ios);
+            opacity: 1;
+            transition: opacity 0.45s var(--ease-ios);
         }
 
         #chat-log {
@@ -600,7 +605,7 @@
             display: flex;
             flex-direction: column;
             max-width: 82%;
-            animation: iosFadeSlideUp 0.2s var(--ease-ios);
+            animation: iosFadeSlideUp 0.22s var(--ease-ios);
         }
 
         .msg-group.mine {
@@ -675,13 +680,17 @@
         }
 
         .rx-chip {
-            padding: 2px 7px;
+            padding: 2px 8px;
             border-radius: 999px;
             font-size: 11px;
+            font-weight: 600;
             background-color: var(--bg-surface);
             border: 1px solid var(--ios26-border-soft);
             cursor: pointer;
+            transition: transform 0.14s var(--spring);
         }
+
+        .rx-chip:active { transform: scale(0.94); }
 
         .inline-msg-popover {
             display: none;
@@ -877,9 +886,9 @@
 <div class="app-shell">
     {% if screen == 'splash' %}
         <div class="splash-screen" id="splash-el">
-            <div class="avatar-circle avatar-lg" style="margin-bottom: 12px;">S</div>
-            <h1 class="header-title" style="font-size: 21px;">S_talk</h1>
-            <div class="muted" style="margin-top: 6px;"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div>
+            <div class="avatar-circle avatar-lg" style="margin-bottom: 14px;">S</div>
+            <h1 class="header-title" style="font-size: 22px;">S_talk</h1>
+            <div class="muted" style="margin-top: 6px;">Classic Real-Time Space</div>
         </div>
         <script>
             setTimeout(() => {
@@ -891,8 +900,8 @@
                     {% else %}
                         window.location.href = "{% url 'auth_mode' 'login' %}";
                     {% endif %}
-                }, 200);
-            }, 350);
+                }, 420);
+            }, 950);
         </script>
 
     {% elif screen == 'auth' %}
@@ -1062,7 +1071,6 @@
                 <div class="right-pane">
                     <!-- HOME PANEL -->
                     <div class="tab-panel {% if tab == 'home' %}active-panel{% endif %}" id="panel-home">
-                        <!-- 24h Status Notes -->
                         <div class="card">
                             <div class="section-title"><i class="fa-solid fa-note-sticky"></i> 24h Notes</div>
                             <form method="post" action="{% url 'post_status_note' %}" class="row-gap" style="margin-bottom: 10px;">
@@ -1082,25 +1090,51 @@
                             </div>
                         </div>
 
-                        <!-- Random Match Card -->
+                        <!-- Dating Match (Math Score) + Separate Random Chat -->
                         <div class="card">
                             <div class="row-between" style="margin-bottom: 8px;">
                                 <div class="row-gap">
-                                    <i class="fa-solid fa-shuffle" style="color: var(--accent);"></i>
-                                    <strong>Random Match</strong>
+                                    <i class="fa-solid fa-heart" style="color: var(--accent);"></i>
+                                    <strong>Dating Match</strong>
                                 </div>
                                 <span class="badge badge-accent"><i class="fa-solid fa-users"></i> {{ online_count }} Online</span>
                             </div>
                             <div class="muted" style="margin-bottom: 10px;">
-                                Anonymous matching with optional mutual profile reveal.
+                                Calculated by compatibility math (preference, age proximity & bio match).
                             </div>
                             <div class="row-gap">
-                                <button type="button" class="btn btn-accent btn-sm" onclick="openMatchModal()">
-                                    <i class="fa-solid fa-sliders"></i> Choose & Match
+                                <button type="button" class="btn btn-accent btn-sm" onclick="openDatingModal()">
+                                    <i class="fa-solid fa-calculator"></i> Dating Match
                                 </button>
-                                {% if matched_session and matched_session.room_slug %}
-                                    <a href="{% url 'chat_room' matched_session.room_slug %}" class="btn btn-sm">
-                                        <i class="fa-solid fa-message"></i> Open Current Match
+                                {% if matched_dating and matched_dating.room_slug %}
+                                    <a href="{% url 'chat_room' matched_dating.room_slug %}" class="btn btn-sm">
+                                        <i class="fa-solid fa-heart-circle-check"></i> Match ({{ matched_dating.match_score }}%)
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="row-between" style="margin-bottom: 8px;">
+                                <div class="row-gap">
+                                    <i class="fa-solid fa-shuffle" style="color: var(--accent);"></i>
+                                    <strong>Random Chat</strong>
+                                </div>
+                                <span class="badge">Anonymous</span>
+                            </div>
+                            <div class="muted" style="margin-bottom: 10px;">
+                                Separate instant anonymous room with optional mutual reveal.
+                            </div>
+                            <div class="row-gap">
+                                <form method="post" action="{% url 'start_random_match' %}" style="margin: 0;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm">
+                                        <i class="fa-solid fa-shuffle"></i> Start Random Chat
+                                    </button>
+                                </form>
+                                {% if matched_random and matched_random.room_slug %}
+                                    <a href="{% url 'chat_room' matched_random.room_slug %}" class="btn btn-sm">
+                                        <i class="fa-solid fa-message"></i> Open Random Room
                                     </a>
                                 {% endif %}
                             </div>
@@ -1353,7 +1387,7 @@
                         <div class="card">
                             <div class="row-between" style="margin-bottom: 12px;">
                                 <div class="row-gap">
-                                    <div class="avatar-circle avatar-lg">
+                                    <div class="avatar-circle avatar-lg" style="animation: none;">
                                         {% if active_profile.avatar %}<img src="{{ active_profile.avatar.url }}" alt="Avatar">{% else %}{{ active_profile.initial }}{% endif %}
                                     </div>
                                     <div>
@@ -1505,11 +1539,12 @@
             </div>
         </div>
 
-        <div class="popup-backdrop" id="random-match-modal" onclick="closeMatchModal()">
+        <!-- Dating Match Pop-up (Math Score) -->
+        <div class="popup-backdrop" id="dating-match-modal" onclick="closeDatingModal()">
             <div class="popup-card" onclick="event.stopPropagation();">
-                <strong>Random Match</strong>
-                <div class="muted">{{ online_count }} people active · Anonymous until mutual reveal</div>
-                <form method="post" action="{% url 'start_random_match' %}" style="margin: 0;">
+                <strong>Dating Match</strong>
+                <div class="muted">{{ online_count }} online · Calculated via compatibility formula</div>
+                <form method="post" action="{% url 'start_dating_match' %}" style="margin: 0;">
                     {% csrf_token %}
                     <label>Interested In</label>
                     <select name="interested_in">
@@ -1518,10 +1553,10 @@
                         <option value="male" {% if selected_interest == 'male' %}selected{% endif %}>Male</option>
                     </select>
                     <button type="submit" class="btn btn-accent btn-sm" style="width: 100%;">
-                        <i class="fa-solid fa-heart"></i> Start Matching
+                        <i class="fa-solid fa-heart"></i> Calculate & Match
                     </button>
                 </form>
-                <button type="button" class="btn btn-sm" onclick="closeMatchModal()">Cancel</button>
+                <button type="button" class="btn btn-sm" onclick="closeDatingModal()">Cancel</button>
             </div>
         </div>
 
@@ -1598,7 +1633,7 @@
         <div class="scroll-body">
             <div class="card" style="max-width: 520px; margin: 12px auto;">
                 <div class="row-gap" style="margin-bottom: 12px;">
-                    <div class="avatar-circle avatar-lg">
+                    <div class="avatar-circle avatar-lg" style="animation: none;">
                         {% if target_user.avatar %}<img src="{{ target_user.avatar.url }}" alt="Avatar">{% else %}{{ target_user.initial }}{% endif %}
                     </div>
                     <div>
@@ -1701,7 +1736,7 @@
             {% endif %}
 
             <div class="row-gap">
-                {% if is_random_room and matched_partner %}
+                {% if is_anon_room and matched_partner %}
                     {% if mutual_revealed %}
                         <span class="badge badge-accent"><i class="fa-solid fa-user-check"></i> Revealed</span>
                     {% else %}
@@ -1838,7 +1873,7 @@
                                         {% endif %}
                                         <div class="reactions-row" id="rx-{{ m.id }}">
                                             {% for em, cnt in m.reactions.items %}
-                                                <span class="rx-chip" onclick="event.stopPropagation(); sendReaction({{ m.id }}, '{{ em|escapejs }}')">{{ em }} {{ cnt }}</span>
+                                                <span class="rx-chip" onclick="event.stopPropagation(); sendReaction({{ m.id }}, '{{ em|escapejs }}')">{{ em }}.{{ cnt }}</span>
                                             {% endfor %}
                                         </div>
                                     </div>
@@ -2070,7 +2105,7 @@
                     if (cnt > 0) {
                         const chip = document.createElement('span');
                         chip.className = 'rx-chip';
-                        chip.textContent = `${em} ${cnt}`;
+                        chip.textContent = `${em}.${cnt}`;
                         chip.onclick = ev => {
                             ev.stopPropagation();
                             sendReaction(msgId, em);
@@ -2094,7 +2129,7 @@
                 const isMine = (senderPid === myPid);
                 pop.innerHTML = '';
 
-                ['❤️', '👍', '😂', '😮', '😢'].forEach(em => {
+                ['❤️', '👍', '😋', '😮', '😢'].forEach(em => {
                     const rb = document.createElement('button');
                     rb.type = 'button';
                     rb.className = 'btn btn-sm';
@@ -2407,9 +2442,13 @@
         btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         positionNavSlider();
 
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active-panel'));
+        document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.remove('active-panel');
+        });
         const panel = document.getElementById(`panel-${tabName}`);
-        if (panel) panel.classList.add('active-panel');
+        if (panel) {
+            requestAnimationFrame(() => panel.classList.add('active-panel'));
+        }
 
         const hTitle = document.getElementById('dynamic-header-title');
         if (hTitle && nextTitle) hTitle.textContent = nextTitle;
@@ -2442,13 +2481,13 @@
         if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value);
     }
 
-    function openMatchModal() {
-        const m = document.getElementById('random-match-modal');
+    function openDatingModal() {
+        const m = document.getElementById('dating-match-modal');
         if (m) m.classList.add('open');
     }
 
-    function closeMatchModal() {
-        const m = document.getElementById('random-match-modal');
+    function closeDatingModal() {
+        const m = document.getElementById('dating-match-modal');
         if (m) m.classList.remove('open');
     }
 
