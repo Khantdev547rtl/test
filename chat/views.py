@@ -19,25 +19,12 @@ from .models import (
     RandomMatchSession,
     SProfile,
     UserWarning,
+    sync_auth_user_for_profile,
 )
 
 
 def _ensure_system_defaults():
     try:
-        creator = SProfile.objects.filter(email='creator@stalk.local').first()
-        if not creator:
-            creator = SProfile(
-                name='Creator',
-                email='creator@stalk.local',
-                bio='S_talk Creator Account',
-                role=SProfile.ROLE_CREATOR,
-            )
-            creator.set_password('creator1234')
-            creator.save()
-        elif creator.role != SProfile.ROLE_CREATOR:
-            creator.role = SProfile.ROLE_CREATOR
-            creator.save(update_fields=['role'])
-
         bot_profile = SProfile.objects.filter(email='official-bot@stalk.local').first()
         if not bot_profile:
             bot_profile = SProfile(
@@ -65,12 +52,11 @@ def _ensure_system_defaults():
                 'owner': bot_profile,
             }
         )
-        return creator, bot_profile, bot_room
+        return bot_profile, bot_room
     except IntegrityError:
-        creator = SProfile.objects.filter(email='creator@stalk.local').first()
         bot_profile = SProfile.objects.filter(email='official-bot@stalk.local').first()
         bot_room = ChatRoom.objects.filter(slug='bot_official').first()
-        return creator, bot_profile, bot_room
+        return bot_profile, bot_room
 
 
 def _get_saved_ids(request):
@@ -101,8 +87,8 @@ def _get_active_profile(request):
 
 
 def _get_theme(request):
-    t = request.session.get('stalk_theme', 'dark')
-    return t if t in {'dark', 'light'} else 'dark'
+    t = request.session.get('stalk_theme', 'light')
+    return t if t in {'light', 'dark'} else 'light'
 
 
 def _dm_slug(pid_a, pid_b):
@@ -124,7 +110,7 @@ def _has_unread_dot(room_key, pref):
 
 
 def _build_home_lists(active_profile):
-    _, bot_profile, bot_room = _ensure_system_defaults()
+    bot_profile, bot_room = _ensure_system_defaults()
     prefs = _prefs_map(active_profile)
 
     owned_ids = set(ChatRoom.objects.filter(kind=ChatRoom.KIND_GROUP, owner=active_profile).values_list('id', flat=True))
@@ -255,15 +241,17 @@ def create_account_post(request):
         request.session['stalk_auth_error'] = 'Email already registered. Please login.'
         return redirect('auth_mode', mode='login')
 
+    is_first_user = not SProfile.objects.exclude(role=SProfile.ROLE_BOT).exists()
     profile = SProfile(
         name=name,
         email=email,
         bio=bio,
         gender=gender if gender in {'male', 'female', 'other'} else '',
-        role=SProfile.ROLE_USER,
+        role=SProfile.ROLE_CREATOR if is_first_user else SProfile.ROLE_USER,
     )
     profile.set_password(password)
     profile.save()
+    sync_auth_user_for_profile(profile, raw_password=password)
 
     saved_ids = _get_saved_ids(request)
     if profile.private_id not in saved_ids:
@@ -285,6 +273,7 @@ def login_post(request):
         request.session['stalk_auth_error'] = 'Invalid email or password.'
         return redirect('auth_mode', mode='login')
 
+    sync_auth_user_for_profile(profile)
     saved_ids = _get_saved_ids(request)
     if profile.private_id not in saved_ids:
         saved_ids.append(profile.private_id)
@@ -481,6 +470,7 @@ def tab_view(request, tab='home'):
     active_cutoff = timezone.now() - timedelta(minutes=15)
     online_count = SProfile.objects.exclude(role=SProfile.ROLE_BOT).filter(last_active_at__gte=active_cutoff).count()
     waiting_session = RandomMatchSession.objects.filter(user=active_profile, status=RandomMatchSession.STATUS_WAITING).first()
+    matched_session = RandomMatchSession.objects.filter(user=active_profile, status=RandomMatchSession.STATUS_MATCHED).order_by('-updated_at').first()
     is_waiting_random = bool(waiting_session or request.GET.get('waiting') == '1')
     selected_interest = waiting_session.interested_in if waiting_session else (request.GET.get('interest') or 'all')
 
@@ -515,6 +505,7 @@ def tab_view(request, tab='home'):
         'online_count': online_count,
         'is_waiting_random': is_waiting_random,
         'selected_interest': selected_interest,
+        'matched_session': matched_session,
     })
 
 
@@ -724,7 +715,6 @@ def group_profile_detail(request, room_name):
     memberships = list(GroupMembership.objects.filter(room=room).select_related('member'))
     can_manage = (room.owner_id == active_profile.id) or active_profile.is_admin
     is_member = any(m.member_id == active_profile.id and not m.is_banned for m in memberships)
-    invite_url = request.build_absolute_uri(f"/group/join/{room.invite_code}/")
     return render(request, 'chat/app.html', {
         'screen': 'group_detail',
         'theme': _get_theme(request),
@@ -733,7 +723,7 @@ def group_profile_detail(request, room_name):
         'memberships': memberships,
         'can_manage': can_manage,
         'is_member': is_member,
-        'invite_url': invite_url,
+        'invite_code': room.invite_code,
     })
 
 
@@ -771,7 +761,7 @@ def user_profile_detail(request, private_id):
     is_blocked = BlockedAccount.objects.filter(blocker=active_profile, blocked=target).exists()
     is_friend = Friendship.objects.filter(user=active_profile, friend=target).exists()
     is_pending = FriendRequest.objects.filter(sender=active_profile, receiver=target, status=FriendRequest.STATUS_PENDING).exists()
-    _, bot_profile, bot_room = _ensure_system_defaults()
+    bot_profile, bot_room = _ensure_system_defaults()
     target_chat_slug = bot_room.slug if (target.is_bot and bot_room) else _dm_slug(active_profile.private_id, target.private_id)
     return render(request, 'chat/app.html', {
         'screen': 'user_detail',
@@ -790,7 +780,7 @@ def chat_room(request, room_name):
     if not active_profile:
         return redirect('auth_mode', mode='login')
 
-    _, bot_profile, bot_room = _ensure_system_defaults()
+    bot_profile, bot_room = _ensure_system_defaults()
     pref, _ = ChatPrefs.objects.get_or_create(owner=active_profile, room_key=room_name)
     pref.last_read_at = timezone.now()
     pref.is_hidden = False
@@ -880,8 +870,10 @@ def chat_room(request, room_name):
             'reply_to': m.reply_to_text,
             'content': m.content,
             'image_url': m.image.url if has_img else None,
-            'download_url': f"/download-image/{m.id}/" if has_img else None,
+            'download_url': f"/download-image/{m.id}/" if (has_img and m.view_mode == Message.VIEW_MODE_NORMAL) else None,
             'has_image': has_img,
+            'view_mode': m.view_mode,
+            'view_seconds': m.view_seconds,
             'is_edited': m.is_edited,
             'timestamp': m.timestamp.strftime('%H:%M'),
         })
@@ -938,13 +930,14 @@ def update_my_profile(request):
             active_profile.avatar = avatar_file
 
         active_profile.save()
+        sync_auth_user_for_profile(active_profile)
     return redirect('/app/profile/')
 
 
 @require_POST
 def set_theme_mode(request):
     mode = request.POST.get('theme')
-    if mode in {'dark', 'light'}:
+    if mode in {'light', 'dark'}:
         request.session['stalk_theme'] = mode
     return redirect('/app/setting/')
 
@@ -960,6 +953,7 @@ def admin_set_role(request):
     if target and not target.is_creator and new_role in {SProfile.ROLE_USER, SProfile.ROLE_ADMIN}:
         target.role = new_role
         target.save(update_fields=['role'])
+        sync_auth_user_for_profile(target)
         Message.objects.filter(sender_private_id=target.private_id).update(sender_role=new_role)
     return redirect('/app/admin/')
 
@@ -998,7 +992,7 @@ def admin_bot_dispatch(request):
     if not active_profile or not active_profile.is_admin:
         return redirect('/app/home/')
 
-    _, bot_profile, _ = _ensure_system_defaults()
+    bot_profile, _ = _ensure_system_defaults()
     if not bot_profile:
         return redirect('/app/admin/')
     scope = request.POST.get('scope', 'all')
@@ -1059,6 +1053,14 @@ def upload_image(request, room_name):
         return JsonResponse({'error': 'No image'}, status=400)
     caption = (request.POST.get('caption') or '').strip()
     reply_to = (request.POST.get('reply_to') or '').strip()[:200]
+    view_mode = (request.POST.get('view_mode') or Message.VIEW_MODE_NORMAL).strip()
+    if view_mode not in {Message.VIEW_MODE_NORMAL, Message.VIEW_MODE_ONCE, Message.VIEW_MODE_TIMED}:
+        view_mode = Message.VIEW_MODE_NORMAL
+    try:
+        view_seconds = max(1, min(300, int(request.POST.get('view_seconds') or 10))) if view_mode == Message.VIEW_MODE_TIMED else 0
+    except ValueError:
+        view_seconds = 10 if view_mode == Message.VIEW_MODE_TIMED else 0
+
     msg = Message.objects.create(
         room_name=room_name,
         sender=active_profile,
@@ -1068,13 +1070,31 @@ def upload_image(request, room_name):
         reply_to_text=reply_to,
         content=caption,
         image=uploaded,
+        view_mode=view_mode,
+        view_seconds=view_seconds,
     )
     ChatPrefs.objects.filter(room_key=room_name).update(is_hidden=False)
     return JsonResponse({
         'id': msg.id,
         'image_url': msg.image.url,
-        'download_url': f"/download-image/{msg.id}/",
+        'download_url': f"/download-image/{msg.id}/" if view_mode == Message.VIEW_MODE_NORMAL else None,
+        'view_mode': msg.view_mode,
+        'view_seconds': msg.view_seconds,
     })
+
+
+@require_POST
+def consume_view_once(request, message_id):
+    msg = Message.objects.filter(id=message_id).first()
+    if not msg or msg.view_mode != Message.VIEW_MODE_ONCE:
+        return JsonResponse({'ok': True})
+    if msg.image:
+        msg.image.delete(save=False)
+        msg.image = None
+        msg.image_expires_at = None
+        msg.viewed_once = True
+        msg.save(update_fields=['image', 'image_expires_at', 'viewed_once'])
+    return JsonResponse({'ok': True})
 
 
 @require_POST
@@ -1103,13 +1123,13 @@ def edit_message_post(request, message_id):
         'id': msg.id,
         'content': msg.content,
         'image_url': msg.image.url if has_img else None,
-        'download_url': f"/download-image/{msg.id}/" if has_img else None,
+        'download_url': f"/download-image/{msg.id}/" if (has_img and msg.view_mode == Message.VIEW_MODE_NORMAL) else None,
         'is_edited': True,
     })
 
 
 def download_image(request, message_id):
     msg = Message.objects.filter(id=message_id).first()
-    if not msg or not msg.has_active_image:
-        raise Http404("Image expired or not found.")
+    if not msg or not msg.has_active_image or msg.view_mode != Message.VIEW_MODE_NORMAL:
+        raise Http404("Image unavailable or expired.")
     return FileResponse(msg.image.open('rb'), as_attachment=True, filename=msg.image.name.split('/')[-1])

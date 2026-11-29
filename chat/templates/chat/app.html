@@ -3,69 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="manifest" href="/manifest.json">
     <title>S_talk</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
     <style>
-        /* iOS 26 Borders, Layered Shadows & Spring Animations */
         :root,
-        [data-theme="dark"] {
-            --bg-main: #050608;
-            --bg-surface: #0d1016;
-            --bg-card: #141923;
-            --bg-input: #080b10;
-            --bg-hover: #1d2433;
-            --accent: #1d4ed8;
-            --accent-hover: #2563eb;
-            --accent-soft: rgba(37, 99, 235, 0.2);
-            --bubble-mine: #19386b;
-            --bubble-other: #161c28;
-            --text-main: #f9fafb;
-            --text-sub: #d1d5db;
-            --text-muted: #8b95a5;
-            --ios26-border: rgba(255, 255, 255, 0.22);
-            --ios26-border-soft: rgba(255, 255, 255, 0.12);
-            --ios26-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-            --ios26-card-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            --danger: #ef4444;
-            --danger-soft: rgba(239, 68, 68, 0.18);
-            --warn: #f59e0b;
-            --warn-soft: rgba(245, 158, 11, 0.18);
-            --noti-dot: #ef4444;
-            --spring: cubic-bezier(0.22, 1.15, 0.36, 1);
-            --ease-ios: cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-
         [data-theme="light"] {
-            --bg-main: #eef1f5;
+            --bg-main: #f5f6f8;
             --bg-surface: #ffffff;
             --bg-card: #ffffff;
-            --bg-input: #f2f4f8;
-            --bg-hover: #e6ebf2;
-            --accent: #1d4ed8;
-            --accent-hover: #1e40af;
-            --accent-soft: rgba(29, 78, 216, 0.14);
-            --bubble-mine: #dbeafe;
-            --bubble-other: #f1f5f9;
-            --text-main: #111827;
-            --text-sub: #374151;
-            --text-muted: #6b7280;
-            --ios26-border: rgba(17, 24, 39, 0.16);
-            --ios26-border-soft: rgba(17, 24, 39, 0.09);
-            --ios26-shadow: 0 14px 32px rgba(15, 23, 42, 0.14), 0 3px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            --ios26-card-shadow: 0 6px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            --bg-input: #eef1f5;
+            --bg-hover: #e7ebf0;
+            --accent: #1e3a8a;
+            --accent-hover: #172554;
+            --accent-soft: rgba(30, 58, 138, 0.11);
+            --bubble-mine: #e0e7ff;
+            --bubble-other: #f8fafc;
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+            --ios26-border: rgba(15, 23, 42, 0.13);
+            --ios26-border-soft: rgba(15, 23, 42, 0.08);
+            --ios26-shadow: 0 12px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+            --ios26-card-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
             --danger: #b91c1c;
-            --danger-soft: rgba(185, 28, 28, 0.12);
+            --danger-soft: rgba(185, 28, 28, 0.1);
             --warn: #b45309;
-            --warn-soft: rgba(180, 83, 9, 0.12);
+            --warn-soft: rgba(180, 83, 9, 0.1);
             --noti-dot: #dc2626;
-            --spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+            --spring: cubic-bezier(0.22, 1.12, 0.36, 1);
             --ease-ios: cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        * {
-            box-sizing: border-box;
+        [data-theme="dark"] {
+            --bg-main: #0b0d10;
+            --bg-surface: #12151a;
+            --bg-card: #181c23;
+            --bg-input: #0e1116;
+            --bg-hover: #20252f;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.16);
+            --bubble-mine: #1e293b;
+            --bubble-other: #151921;
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --ios26-border: rgba(248, 250, 252, 0.14);
+            --ios26-border-soft: rgba(248, 250, 252, 0.08);
+            --ios26-shadow: 0 14px 32px rgba(0, 0, 0, 0.52), 0 3px 8px rgba(0, 0, 0, 0.35);
+            --ios26-card-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.14);
+            --warn: #fbbf24;
+            --warn-soft: rgba(251, 191, 36, 0.14);
+            --noti-dot: #ef4444;
+            --spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+            --ease-ios: cubic-bezier(0.25, 0.8, 0.25, 1);
         }
+
+        * { box-sizing: border-box; }
 
         html, body {
             margin: 0;
@@ -78,36 +77,13 @@
         }
 
         @keyframes iosFadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.99);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes popInModal {
-            from {
-                opacity: 0;
-                transform: scale(0.92) translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        @keyframes bubbleArrive {
-            from {
-                opacity: 0;
-                transform: translateY(10px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        @keyframes popInSmall {
+            from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .app-shell {
@@ -118,13 +94,13 @@
             flex-direction: column;
             background-color: var(--bg-main);
             overflow: hidden;
-            animation: iosFadeSlideUp 0.32s var(--ease-ios);
+            animation: iosFadeSlideUp 0.25s var(--ease-ios);
         }
 
         .ios26-header {
             margin: 10px 12px 0 12px;
-            padding: 12px 16px;
-            border-radius: 28px;
+            padding: 11px 16px;
+            border-radius: 24px;
             background-color: var(--bg-surface);
             border: 1px solid var(--ios26-border);
             box-shadow: var(--ios26-shadow);
@@ -134,13 +110,13 @@
             gap: 10px;
             flex-shrink: 0;
             z-index: 20;
-            transition: transform 0.2s var(--spring), border-color 0.2s var(--ease-ios);
         }
 
         .header-title {
             margin: 0;
-            font-size: 17px;
+            font-size: 16.5px;
             font-weight: 700;
+            letter-spacing: -0.01em;
             color: var(--text-main);
         }
 
@@ -162,13 +138,11 @@
             flex: 1;
             min-height: 0;
             overflow-y: auto;
-            padding: 14px 14px 30px 14px;
+            padding: 14px 14px 28px 14px;
             width: 100%;
         }
 
-        .left-pane {
-            display: none;
-        }
+        .left-pane { display: none; }
 
         .right-pane {
             flex: 1;
@@ -181,7 +155,7 @@
         @media (min-width: 900px) {
             .split-layout {
                 display: grid;
-                grid-template-columns: 365px 1fr;
+                grid-template-columns: 360px 1fr;
                 gap: 12px;
                 padding: 12px;
                 flex: 1;
@@ -191,47 +165,61 @@
 
             .left-pane {
                 display: block;
-                border-radius: 28px;
+                border-radius: 24px;
                 background-color: var(--bg-surface);
                 border: 1px solid var(--ios26-border);
                 box-shadow: var(--ios26-card-shadow);
                 overflow-y: auto;
-                padding: 14px 14px 96px 14px;
+                padding: 14px 14px 92px 14px;
             }
 
             .right-pane {
-                border-radius: 28px;
+                border-radius: 24px;
                 background-color: var(--bg-surface);
                 border: 1px solid var(--ios26-border);
                 box-shadow: var(--ios26-card-shadow);
                 overflow-y: auto;
-                padding: 16px 20px 96px 20px;
+                padding: 16px 20px 92px 20px;
                 display: flex;
                 flex-direction: column;
                 min-height: 0;
             }
 
-            .mobile-only {
-                display: none;
-            }
+            .mobile-only { display: none; }
         }
 
         @media (max-width: 899px) {
-            .mobile-only {
-                display: block;
-            }
-
+            .mobile-only { display: block; }
             .right-pane {
-                padding: 12px 12px 100px 12px;
+                padding: 12px 12px 96px 12px;
                 overflow-y: auto;
             }
+        }
+
+        .notes-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .notes-strip::-webkit-scrollbar { display: none; }
+
+        .note-bubble-card {
+            flex: 0 0 124px;
+            padding: 10px;
+            border-radius: 18px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--ios26-border-soft);
         }
 
         .tab-panel {
             display: none;
             opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.24s var(--ease-ios), transform 0.32s var(--spring);
+            transform: translateY(6px);
+            transition: opacity 0.2s var(--ease-ios), transform 0.24s var(--spring);
         }
 
         .tab-panel.active-panel {
@@ -243,17 +231,16 @@
         .card {
             background-color: var(--bg-card);
             border: 1px solid var(--ios26-border);
-            border-radius: 26px;
-            padding: 16px;
+            border-radius: 22px;
+            padding: 15px;
             margin-bottom: 12px;
             box-shadow: var(--ios26-card-shadow);
-            transition: transform 0.2s var(--spring), border-color 0.2s var(--ease-ios);
         }
 
         .section-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
             color: var(--accent);
             margin-bottom: 10px;
@@ -263,44 +250,38 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 11px 13px;
+            padding: 10px 12px;
             margin-bottom: 8px;
-            border-radius: 22px;
+            border-radius: 20px;
             background-color: var(--bg-card);
             border: 1px solid var(--ios26-border-soft);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
             text-decoration: none;
             color: var(--text-main);
             user-select: none;
             -webkit-user-select: none;
-            transition: transform 0.2s var(--spring), background-color 0.18s var(--ease-ios), border-color 0.18s var(--ease-ios);
+            transition: background-color 0.16s var(--ease-ios), border-color 0.16s var(--ease-ios);
         }
 
         .list-tile:hover {
             background-color: var(--bg-hover);
             border-color: var(--ios26-border);
-            transform: translateY(-1px);
-        }
-
-        .list-tile:active {
-            transform: scale(0.985);
         }
 
         .avatar-circle {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background-color: var(--accent);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             flex-shrink: 0;
             overflow: hidden;
             border: 1px solid var(--ios26-border);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
         }
 
         .avatar-circle img {
@@ -310,9 +291,9 @@
         }
 
         .avatar-lg {
-            width: 72px;
-            height: 72px;
-            font-size: 28px;
+            width: 68px;
+            height: 68px;
+            font-size: 26px;
         }
 
         .tile-meta {
@@ -336,7 +317,7 @@
         }
 
         .tile-sub {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--text-muted);
             white-space: nowrap;
             overflow: hidden;
@@ -348,20 +329,20 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 17px;
-            height: 17px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            font-size: 9.5px;
+            font-size: 9px;
             flex-shrink: 0;
         }
 
         [data-theme="dark"] .verify-mark.creator {
-            background-color: #ffffff;
-            color: #050608;
+            background-color: #f8fafc;
+            color: #0b0d10;
         }
 
         [data-theme="light"] .verify-mark.creator {
-            background-color: #111827;
+            background-color: #0f172a;
             color: #ffffff;
         }
 
@@ -373,12 +354,12 @@
         .verify-mark.bot {
             background-color: #0d9488;
             color: #ffffff;
-            border-radius: 6px;
+            border-radius: 5px;
         }
 
         .red-dot {
-            width: 9px;
-            height: 9px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background-color: var(--noti-dot);
             display: inline-block;
@@ -391,7 +372,7 @@
             gap: 4px;
             padding: 3px 9px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             background-color: var(--bg-input);
             color: var(--text-sub);
@@ -418,7 +399,7 @@
 
         .muted {
             color: var(--text-muted);
-            font-size: 12.5px;
+            font-size: 12px;
         }
 
         .info-grid {
@@ -430,7 +411,7 @@
 
         .info-pill-box {
             padding: 10px 12px;
-            border-radius: 18px;
+            border-radius: 16px;
             background-color: var(--bg-input);
             border: 1px solid var(--ios26-border-soft);
         }
@@ -443,23 +424,20 @@
             margin-bottom: 5px;
         }
 
-        input[type="text"], input[type="email"], input[type="password"], input[type="date"], textarea, select {
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], textarea, select {
             width: 100%;
             background-color: var(--bg-input);
             color: var(--text-main);
             border: 1px solid var(--ios26-border);
-            border-radius: 18px;
+            border-radius: 16px;
             padding: 10px 13px;
             font-size: 14px;
             margin-bottom: 10px;
             outline: none;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.14);
-            transition: border-color 0.18s var(--ease-ios), box-shadow 0.18s var(--ease-ios);
         }
 
         input:focus, textarea:focus, select:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         .btn {
@@ -467,27 +445,21 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             border-radius: 999px;
             border: 1px solid var(--ios26-border);
             background-color: var(--bg-card);
             color: var(--text-main);
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-            transition: transform 0.2s var(--spring), background-color 0.18s var(--ease-ios);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+            transition: transform 0.18s var(--spring), background-color 0.16s var(--ease-ios);
         }
 
-        .btn:hover {
-            background-color: var(--bg-hover);
-            transform: translateY(-1px);
-        }
-
-        .btn:active {
-            transform: scale(0.95);
-        }
+        .btn:hover { background-color: var(--bg-hover); }
+        .btn:active { transform: scale(0.96); }
 
         .btn-accent {
             background-color: var(--accent);
@@ -495,9 +467,7 @@
             color: #ffffff;
         }
 
-        .btn-accent:hover {
-            background-color: var(--accent-hover);
-        }
+        .btn-accent:hover { background-color: var(--accent-hover); }
 
         .btn-danger {
             background-color: var(--danger-soft);
@@ -506,13 +476,13 @@
         }
 
         .btn-sm {
-            padding: 6px 11px;
-            font-size: 12px;
+            padding: 5px 10px;
+            font-size: 11.5px;
         }
 
         .icon-action-btn {
-            width: 42px;
-            height: 42px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             border: 1px solid var(--ios26-border);
             background-color: var(--bg-input);
@@ -522,19 +492,8 @@
             justify-content: center;
             cursor: pointer;
             text-decoration: none;
-            font-size: 15px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: transform 0.2s var(--spring), background-color 0.18s var(--ease-ios);
-        }
-
-        .icon-action-btn:hover {
-            background-color: var(--bg-hover);
-            border-color: var(--accent);
-            transform: scale(1.05);
-        }
-
-        .icon-action-btn:active {
-            transform: scale(0.94);
+            font-size: 14px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
         }
 
         .row-between {
@@ -551,14 +510,13 @@
             flex-wrap: wrap;
         }
 
-        /* iOS 26 Floating Bottom Pill with Smooth Spring Slider */
         .floating-nav-wrap {
             position: fixed;
-            bottom: 14px;
+            bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
             width: calc(100% - 24px);
-            max-width: 560px;
+            max-width: 520px;
             z-index: 30;
         }
 
@@ -566,52 +524,52 @@
             position: relative;
             display: flex;
             align-items: center;
-            padding: 6px;
+            gap: 4px;
+            padding: 5px;
             border-radius: 999px;
             background-color: var(--bg-surface);
             border: 1px solid var(--ios26-border);
             box-shadow: var(--ios26-shadow);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
+
+        .floating-nav::-webkit-scrollbar { display: none; }
 
         .nav-slider {
             position: absolute;
-            top: 6px;
-            bottom: 6px;
-            left: 6px;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
             border-radius: 999px;
             background-color: var(--accent);
-            box-shadow: 0 6px 16px rgba(29, 78, 216, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            transition: transform 0.34s var(--spring), width 0.34s var(--spring);
+            transition: transform 0.3s var(--spring), width 0.3s var(--spring);
             z-index: 1;
         }
 
         .nav-btn {
             position: relative;
             z-index: 2;
-            flex: 1;
+            min-width: 82px;
+            flex: 0 0 auto;
             border: none;
             background: transparent;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 3px;
-            padding: 7px 6px;
+            gap: 2px;
+            padding: 6px 10px;
             border-radius: 999px;
             color: var(--text-muted);
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: color 0.2s var(--ease-ios), transform 0.2s var(--spring);
+            white-space: nowrap;
         }
 
-        .nav-btn:active {
-            transform: scale(0.94);
-        }
-
-        .nav-btn.active {
-            color: #ffffff;
-        }
+        .nav-btn.active { color: #ffffff; }
 
         .splash-screen {
             flex: 1;
@@ -621,40 +579,47 @@
             align-items: center;
             text-align: center;
             padding: 24px;
-            transition: opacity 0.28s var(--ease-ios);
+            transition: opacity 0.25s var(--ease-ios);
         }
 
         #chat-log {
             flex: 1;
             min-height: 240px;
             overflow-y: auto;
-            padding: 14px;
-            border-radius: 24px;
+            padding: 12px;
+            border-radius: 22px;
             background-color: var(--bg-input);
             border: 1px solid var(--ios26-border-soft);
-            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.24);
             margin-bottom: 10px;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 8px;
+        }
+
+        .msg-group {
+            display: flex;
+            flex-direction: column;
+            max-width: 82%;
+            animation: iosFadeSlideUp 0.2s var(--ease-ios);
+        }
+
+        .msg-group.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .msg-group.other {
+            align-self: flex-start;
+            align-items: flex-start;
         }
 
         .bubble-wrap {
             display: flex;
             align-items: flex-end;
             gap: 8px;
-            max-width: 84%;
-            animation: bubbleArrive 0.28s var(--spring);
         }
 
-        .bubble-wrap.mine {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-
-        .bubble-wrap.other {
-            align-self: flex-start;
-        }
+        .msg-group.mine .bubble-wrap { flex-direction: row-reverse; }
 
         .msg-avatar-link {
             text-decoration: none;
@@ -662,15 +627,15 @@
         }
 
         .msg-avatar {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             background-color: var(--accent);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             overflow: hidden;
             border: 1px solid var(--ios26-border);
@@ -683,35 +648,62 @@
         }
 
         .chat-bubble {
-            padding: 10px 14px;
-            border-radius: 20px;
+            padding: 9px 13px;
+            border-radius: 18px;
             border: 1px solid var(--ios26-border-soft);
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
             user-select: none;
             -webkit-user-select: none;
             cursor: pointer;
-            transition: transform 0.18s var(--spring);
         }
 
-        .chat-bubble:active {
-            transform: scale(0.98);
-        }
-
-        .bubble-wrap.mine .chat-bubble {
+        .msg-group.mine .chat-bubble {
             background-color: var(--bubble-mine);
-            border-bottom-right-radius: 6px;
+            border-bottom-right-radius: 5px;
         }
 
-        .bubble-wrap.other .chat-bubble {
+        .msg-group.other .chat-bubble {
             background-color: var(--bubble-other);
-            border-bottom-left-radius: 6px;
+            border-bottom-left-radius: 5px;
         }
+
+        .reactions-row {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .rx-chip {
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--ios26-border-soft);
+            cursor: pointer;
+        }
+
+        .inline-msg-popover {
+            display: none;
+            margin-top: 5px;
+            padding: 4px 6px;
+            border-radius: 999px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-shadow);
+            gap: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+            animation: popInSmall 0.16s var(--spring);
+        }
+
+        .inline-msg-popover.open { display: inline-flex; }
 
         .reply-quote {
             border-left: 3px solid var(--accent);
             background-color: var(--bg-input);
             padding: 5px 8px;
-            border-radius: 10px;
+            border-radius: 8px;
             margin-bottom: 6px;
             font-size: 12px;
             color: var(--text-sub);
@@ -720,13 +712,28 @@
         .msg-img {
             display: block;
             max-width: 100%;
-            max-height: 240px;
-            border-radius: 16px;
+            max-height: 230px;
+            border-radius: 14px;
             border: 1px solid var(--ios26-border);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
             margin-top: 8px;
             cursor: zoom-in;
         }
+
+        .photo-options-bar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 18px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-card-shadow);
+            font-size: 12px;
+        }
+
+        .photo-options-bar.active { display: flex; }
 
         .lightbox-overlay {
             display: none;
@@ -740,17 +747,13 @@
             padding: 16px;
         }
 
-        .lightbox-overlay.open {
-            display: flex;
-            animation: iosFadeSlideUp 0.22s var(--ease-ios);
-        }
+        .lightbox-overlay.open { display: flex; }
 
         .lightbox-img {
             max-width: 95vw;
-            max-height: 78vh;
-            border-radius: 20px;
+            max-height: 76vh;
+            border-radius: 18px;
             border: 1px solid var(--ios26-border);
-            box-shadow: var(--ios26-shadow);
             object-fit: contain;
         }
 
@@ -758,21 +761,19 @@
             display: none;
             position: fixed;
             inset: 0;
-            background-color: rgba(0, 0, 0, 0.55);
+            background-color: rgba(15, 23, 42, 0.45);
             z-index: 65;
             justify-content: center;
             align-items: center;
             padding: 16px;
         }
 
-        .popup-backdrop.open {
-            display: flex;
-        }
+        .popup-backdrop.open { display: flex; }
 
         .popup-card {
             width: 100%;
             max-width: 340px;
-            border-radius: 26px;
+            border-radius: 24px;
             background-color: var(--bg-surface);
             border: 1px solid var(--ios26-border);
             box-shadow: var(--ios26-shadow);
@@ -780,27 +781,23 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            animation: popInModal 0.26s var(--spring);
+            animation: popInSmall 0.2s var(--spring);
         }
 
-        .reply-bar, .photo-draft-bar {
+        .reply-bar {
             display: none;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             padding: 7px 12px;
             margin-bottom: 8px;
-            border-radius: 18px;
+            border-radius: 16px;
             background-color: var(--bg-card);
             border: 1px solid var(--ios26-border);
-            box-shadow: var(--ios26-card-shadow);
             font-size: 12px;
-            animation: iosFadeSlideUp 0.2s var(--ease-ios);
         }
 
-        .reply-bar.active, .photo-draft-bar.active {
-            display: flex;
-        }
+        .reply-bar.active { display: flex; }
 
         .composer-box {
             position: relative;
@@ -831,29 +828,21 @@
             right: 0;
             display: none;
             z-index: 40;
-            border-radius: 22px;
+            border-radius: 20px;
             border: 1px solid var(--ios26-border);
             box-shadow: var(--ios26-shadow);
         }
 
-        emoji-picker.shown {
-            display: block;
-            animation: popInModal 0.22s var(--spring);
-        }
+        emoji-picker.shown { display: block; }
 
         .collapse-panel {
             display: none;
             margin-top: 12px;
         }
 
-        .collapse-panel.open {
-            display: block;
-            animation: iosFadeSlideUp 0.24s var(--spring);
-        }
+        .collapse-panel.open { display: block; }
 
-        .dropdown-menu {
-            position: relative;
-        }
+        .dropdown-menu { position: relative; }
 
         .dropdown-list {
             display: none;
@@ -873,7 +862,6 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            animation: popInModal 0.2s var(--spring);
         }
 
         .header-profile-link {
@@ -885,12 +873,12 @@
         }
     </style>
 </head>
-<body data-theme="{{ theme|default:'dark' }}">
+<body data-theme="{{ theme|default:'light' }}">
 <div class="app-shell">
     {% if screen == 'splash' %}
         <div class="splash-screen" id="splash-el">
             <div class="avatar-circle avatar-lg" style="margin-bottom: 12px;">S</div>
-            <h1 class="header-title" style="font-size: 22px;">S_talk</h1>
+            <h1 class="header-title" style="font-size: 21px;">S_talk</h1>
             <div class="muted" style="margin-top: 6px;"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div>
         </div>
         <script>
@@ -903,8 +891,8 @@
                     {% else %}
                         window.location.href = "{% url 'auth_mode' 'login' %}";
                     {% endif %}
-                }, 220);
-            }, 450);
+                }, 200);
+            }, 350);
         </script>
 
     {% elif screen == 'auth' %}
@@ -913,12 +901,12 @@
                 <div class="avatar-circle">S</div>
                 <div>
                     <h1 class="header-title">S_talk</h1>
-                    <div class="header-sub">{% if auth_mode == 'create' %}Create Account{% else %}Login{% endif %}</div>
+                    <div class="header-sub">{% if auth_mode == 'create' %}Create Account{% else %}Sign In{% endif %}</div>
                 </div>
             </div>
             <div class="row-gap">
                 <a href="{% url 'auth_mode' 'login' %}" class="btn btn-sm {% if auth_mode == 'login' %}btn-accent{% endif %}">
-                    <i class="fa-solid fa-right-to-bracket"></i> Login
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
                 </a>
                 <a href="{% url 'auth_mode' 'create' %}" class="btn btn-sm {% if auth_mode == 'create' %}btn-accent{% endif %}">
                     <i class="fa-solid fa-user-plus"></i> Create
@@ -927,7 +915,7 @@
         </div>
 
         <div class="scroll-body">
-            <div class="card" style="max-width: 460px; margin: 18px auto;">
+            <div class="card" style="max-width: 450px; margin: 18px auto;">
                 {% if auth_error %}
                     <div class="badge badge-danger" style="width: 100%; justify-content: center; margin-bottom: 12px; padding: 8px;">
                         {{ auth_error }}
@@ -949,7 +937,7 @@
 
                         <label for="c_gender">Gender</label>
                         <select id="c_gender" name="gender">
-                            <option value="">Select gender</option>
+                            <option value="">Not specified</option>
                             <option value="male">Male</option>
                             <option value="female">Female</option>
                             <option value="other">Other</option>
@@ -959,11 +947,11 @@
                         <textarea id="c_bio" name="bio" rows="2" placeholder="Optional bio"></textarea>
 
                         <button type="submit" class="btn btn-accent" style="width: 100%;">
-                            <i class="fa-solid fa-check"></i> Create Account & Profile
+                            <i class="fa-solid fa-check"></i> Create Account
                         </button>
                     </form>
                 {% else %}
-                    <div class="section-title"><i class="fa-solid fa-right-to-bracket"></i> Login</div>
+                    <div class="section-title"><i class="fa-solid fa-right-to-bracket"></i> Sign In</div>
                     <form method="post" action="{% url 'login_post' %}">
                         {% csrf_token %}
                         <label for="l_email">Email</label>
@@ -973,7 +961,7 @@
                         <input id="l_password" type="password" name="password" placeholder="Your password" required>
 
                         <button type="submit" class="btn btn-accent" style="width: 100%;">
-                            <i class="fa-solid fa-arrow-right"></i> Login
+                            <i class="fa-solid fa-arrow-right"></i> Sign In
                         </button>
                     </form>
                 {% endif %}
@@ -1074,37 +1062,48 @@
                 <div class="right-pane">
                     <!-- HOME PANEL -->
                     <div class="tab-panel {% if tab == 'home' %}active-panel{% endif %}" id="panel-home">
-                        <!-- Live Random Chat Matching Card -->
+                        <!-- 24h Status Notes -->
+                        <div class="card">
+                            <div class="section-title"><i class="fa-solid fa-note-sticky"></i> 24h Notes</div>
+                            <form method="post" action="{% url 'post_status_note' %}" class="row-gap" style="margin-bottom: 10px;">
+                                {% csrf_token %}
+                                <input type="text" name="note_text" maxlength="120" value="{{ my_note.text|default:'' }}" placeholder="Share a 24h note..." style="margin-bottom: 0; flex: 1;" required>
+                                <button type="submit" class="btn btn-accent btn-sm">Post</button>
+                            </form>
+                            <div class="notes-strip">
+                                {% for n in active_notes %}
+                                    <div class="note-bubble-card">
+                                        <div class="tile-name" style="font-size: 12px;">{{ n.author.name }}</div>
+                                        <div class="tile-sub" style="white-space: normal; color: var(--text-main); margin-top: 4px;">{{ n.text }}</div>
+                                    </div>
+                                {% empty %}
+                                    <div class="muted">No active 24h notes.</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Random Match Card -->
                         <div class="card">
                             <div class="row-between" style="margin-bottom: 8px;">
                                 <div class="row-gap">
                                     <i class="fa-solid fa-shuffle" style="color: var(--accent);"></i>
-                                    <strong>Random Chat</strong>
+                                    <strong>Random Match</strong>
                                 </div>
                                 <span class="badge badge-accent"><i class="fa-solid fa-users"></i> {{ online_count }} Online</span>
                             </div>
-
-                            {% if is_waiting_random %}
-                                <div class="muted" style="margin-bottom: 10px;">
-                                    <i class="fa-solid fa-circle-notch fa-spin"></i> Searching for a match ({{ selected_interest|upper }})... Refresh or tap Find Match again once another user joins.
-                                </div>
-                            {% else %}
-                                <div class="muted" style="margin-bottom: 10px;">
-                                    Match with another user anonymously and chat in a private room.
-                                </div>
-                            {% endif %}
-
-                            <form method="post" action="{% url 'start_random_match' %}" class="row-gap" style="margin-bottom: 0;">
-                                {% csrf_token %}
-                                <select name="interested_in" style="margin-bottom: 0; flex: 1;">
-                                    <option value="all" {% if selected_interest == 'all' %}selected{% endif %}>Interested: Everyone</option>
-                                    <option value="female" {% if selected_interest == 'female' %}selected{% endif %}>Interested: Female</option>
-                                    <option value="male" {% if selected_interest == 'male' %}selected{% endif %}>Interested: Male</option>
-                                </select>
-                                <button type="submit" class="btn btn-accent btn-sm">
-                                    <i class="fa-solid fa-magnifying-glass"></i> Find Match
+                            <div class="muted" style="margin-bottom: 10px;">
+                                Anonymous matching with optional mutual profile reveal.
+                            </div>
+                            <div class="row-gap">
+                                <button type="button" class="btn btn-accent btn-sm" onclick="openMatchModal()">
+                                    <i class="fa-solid fa-sliders"></i> Choose & Match
                                 </button>
-                            </form>
+                                {% if matched_session and matched_session.room_slug %}
+                                    <a href="{% url 'chat_room' matched_session.room_slug %}" class="btn btn-sm">
+                                        <i class="fa-solid fa-message"></i> Open Current Match
+                                    </a>
+                                {% endif %}
+                            </div>
                         </div>
 
                         <div class="mobile-only">
@@ -1220,9 +1219,7 @@
                                     </div>
                                 </div>
                             {% empty %}
-                                <div class="card">
-                                    <div class="muted">No other accounts found.</div>
-                                </div>
+                                <div class="card"><div class="muted">No other accounts found.</div></div>
                             {% endfor %}
                         </div>
                     </div>
@@ -1292,11 +1289,11 @@
                             <div class="section-title"><i class="fa-solid fa-palette"></i> Appearance</div>
                             <form method="post" action="{% url 'set_theme_mode' %}" class="row-gap">
                                 {% csrf_token %}
-                                <button type="submit" name="theme" value="dark" class="btn btn-sm {% if theme == 'dark' %}btn-accent{% endif %}">
-                                    <i class="fa-solid fa-moon"></i> Dark Mode
-                                </button>
                                 <button type="submit" name="theme" value="light" class="btn btn-sm {% if theme == 'light' %}btn-accent{% endif %}">
                                     <i class="fa-solid fa-sun"></i> Light Mode
+                                </button>
+                                <button type="submit" name="theme" value="dark" class="btn btn-sm {% if theme == 'dark' %}btn-accent{% endif %}">
+                                    <i class="fa-solid fa-moon"></i> Dark Mode
                                 </button>
                             </form>
                         </div>
@@ -1322,7 +1319,7 @@
                                 <form method="post" action="{% url 'switch_account' %}" style="margin-bottom: 6px;">
                                     {% csrf_token %}
                                     <input type="hidden" name="private_id" value="{{ sp.private_id }}">
-                                    <button type="submit" class="btn btn-sm row-between" style="width: 100%; border-radius: 18px;">
+                                    <button type="submit" class="btn btn-sm row-between" style="width: 100%; border-radius: 16px;">
                                         <span>{{ sp.name }} ({{ sp.private_id }})</span>
                                         <span class="badge">{{ sp.role|upper }}</span>
                                     </button>
@@ -1349,14 +1346,9 @@
                                 <div class="muted">No blocked accounts.</div>
                             {% endfor %}
                         </div>
-
-                        <div class="card">
-                            <div class="section-title"><i class="fa-solid fa-lock"></i> Privacy & Policy</div>
-                            <div class="muted">Direct messages stay between two participants. Shared chat photos automatically disappear after 24 hours.</div>
-                        </div>
                     </div>
 
-                    <!-- PROFILE PANEL (Card + Edit Icon) -->
+                    <!-- PROFILE PANEL -->
                     <div class="tab-panel {% if tab == 'profile' %}active-panel{% endif %}" id="panel-profile">
                         <div class="card">
                             <div class="row-between" style="margin-bottom: 12px;">
@@ -1366,7 +1358,7 @@
                                     </div>
                                     <div>
                                         <div class="row-gap">
-                                            <h2 class="header-title" style="font-size: 20px;">{{ active_profile.name }}</h2>
+                                            <h2 class="header-title" style="font-size: 19px;">{{ active_profile.name }}</h2>
                                             {% if active_profile.is_creator %}
                                                 <span class="verify-mark creator" title="Creator"><i class="fa-solid fa-check"></i></span>
                                             {% elif active_profile.is_admin %}
@@ -1389,19 +1381,19 @@
                             <div class="info-grid">
                                 <div class="info-pill-box">
                                     <div class="muted">Email</div>
-                                    <div style="font-size: 13px; font-weight: 600;">{{ active_profile.email }}</div>
+                                    <div style="font-size: 12.5px; font-weight: 600;">{{ active_profile.email }}</div>
                                 </div>
                                 <div class="info-pill-box">
                                     <div class="muted">Role</div>
-                                    <div style="font-size: 13px; font-weight: 600;">{{ active_profile.role|upper }}</div>
+                                    <div style="font-size: 12.5px; font-weight: 600;">{{ active_profile.role|upper }}</div>
                                 </div>
                                 <div class="info-pill-box">
                                     <div class="muted">Gender</div>
-                                    <div style="font-size: 13px; font-weight: 600;">{{ active_profile.get_gender_display|default:"Not set" }}</div>
+                                    <div style="font-size: 12.5px; font-weight: 600;">{{ active_profile.get_gender_display|default:"Not set" }}</div>
                                 </div>
                                 <div class="info-pill-box">
                                     <div class="muted">Birthday</div>
-                                    <div style="font-size: 13px; font-weight: 600;">{{ active_profile.birthday|default:"Not set" }}</div>
+                                    <div style="font-size: 12.5px; font-weight: 600;">{{ active_profile.birthday|default:"Not set" }}</div>
                                 </div>
                             </div>
 
@@ -1434,18 +1426,6 @@
                                 </form>
                             </div>
                         </div>
-
-                        {% if my_warnings %}
-                            <div class="card">
-                                <div class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Warnings ({{ my_warnings|length }})</div>
-                                {% for w in my_warnings %}
-                                    <div class="list-tile" style="flex-direction: column; align-items: flex-start;">
-                                        <span class="badge badge-warn">Warning</span>
-                                        <div style="margin-top: 6px; font-size: 13px;">{{ w.reason }}</div>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
                     </div>
 
                     <!-- ADMIN DASHBOARD PANEL -->
@@ -1462,7 +1442,7 @@
                             </div>
 
                             <div class="card">
-                                <div class="section-title"><i class="fa-solid fa-robot"></i> {{ bot_profile.name }} (Direct to User DMs)</div>
+                                <div class="section-title"><i class="fa-solid fa-robot"></i> {{ bot_profile.name }}</div>
                                 <form method="post" action="{% url 'admin_bot_dispatch' %}">
                                     {% csrf_token %}
                                     <label>Recipient</label>
@@ -1487,29 +1467,12 @@
                             </div>
 
                             <div class="card">
-                                <div class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Send Warning</div>
-                                <form method="post" action="{% url 'admin_send_warning' %}">
-                                    {% csrf_token %}
-                                    <label>Select User</label>
-                                    <select name="private_id" required>
-                                        {% for u in all_users %}
-                                            <option value="{{ u.private_id }}">{{ u.name }} ({{ u.private_id }})</option>
-                                        {% endfor %}
-                                    </select>
-                                    <label>Reason</label>
-                                    <input type="text" name="reason" placeholder="Warning reason..." required>
-                                    <button type="submit" class="btn btn-sm">Warn</button>
-                                </form>
-                            </div>
-
-                            <div class="card">
                                 <div class="section-title"><i class="fa-solid fa-users"></i> Accounts & Roles</div>
                                 {% for u in all_users %}
                                     <div class="list-tile" style="justify-content: space-between; flex-wrap: wrap;">
                                         <div>
                                             <div class="row-gap">
                                                 <strong>{{ u.name }}</strong>
-                                                {% if u.is_creator %}<span class="verify-mark creator"><i class="fa-solid fa-check"></i></span>{% elif u.is_admin %}<span class="verify-mark admin"><i class="fa-solid fa-check"></i></span>{% endif %}
                                                 <span class="badge">{{ u.private_id }}</span>
                                                 <span class="badge">{{ u.role|upper }}</span>
                                                 {% if u.is_banned %}<span class="badge badge-danger">BANNED</span>{% endif %}
@@ -1522,17 +1485,13 @@
                                                     {% csrf_token %}
                                                     <input type="hidden" name="private_id" value="{{ u.private_id }}">
                                                     <input type="hidden" name="role" value="{% if u.is_admin %}user{% else %}admin{% endif %}">
-                                                    <button type="submit" class="btn btn-sm">
-                                                        {% if u.is_admin %}Set User{% else %}Set Admin{% endif %}
-                                                    </button>
+                                                    <button type="submit" class="btn btn-sm">{% if u.is_admin %}Set User{% else %}Set Admin{% endif %}</button>
                                                 </form>
                                                 {% if u.private_id != active_profile.private_id %}
                                                     <form method="post" action="{% url 'admin_toggle_ban' %}" style="margin: 0;">
                                                         {% csrf_token %}
                                                         <input type="hidden" name="private_id" value="{{ u.private_id }}">
-                                                        <button type="submit" class="btn btn-danger btn-sm">
-                                                            {% if u.is_banned %}Unban{% else %}Ban{% endif %}
-                                                        </button>
+                                                        <button type="submit" class="btn btn-danger btn-sm">{% if u.is_banned %}Unban{% else %}Ban{% endif %}</button>
                                                     </form>
                                                 {% endif %}
                                             </div>
@@ -1546,7 +1505,26 @@
             </div>
         </div>
 
-        <!-- Long-Press Chat List Pop-up Menu -->
+        <div class="popup-backdrop" id="random-match-modal" onclick="closeMatchModal()">
+            <div class="popup-card" onclick="event.stopPropagation();">
+                <strong>Random Match</strong>
+                <div class="muted">{{ online_count }} people active · Anonymous until mutual reveal</div>
+                <form method="post" action="{% url 'start_random_match' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <label>Interested In</label>
+                    <select name="interested_in">
+                        <option value="all" {% if selected_interest == 'all' %}selected{% endif %}>Everyone</option>
+                        <option value="female" {% if selected_interest == 'female' %}selected{% endif %}>Female</option>
+                        <option value="male" {% if selected_interest == 'male' %}selected{% endif %}>Male</option>
+                    </select>
+                    <button type="submit" class="btn btn-accent btn-sm" style="width: 100%;">
+                        <i class="fa-solid fa-heart"></i> Start Matching
+                    </button>
+                </form>
+                <button type="button" class="btn btn-sm" onclick="closeMatchModal()">Cancel</button>
+            </div>
+        </div>
+
         <div class="popup-backdrop" id="chat-list-popup" onclick="closeChatListPopup()">
             <div class="popup-card" onclick="event.stopPropagation();">
                 <strong id="chat-list-popup-title">Chat Options</strong>
@@ -1568,7 +1546,7 @@
                     <input type="hidden" name="action" value="delete_chat">
                     <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;"><i class="fa-solid fa-trash"></i> Delete Chat</button>
                 </form>
-                <button type="button" class="btn btn-sm" onclick="closeChatListPopup()"><i class="fa-solid fa-xmark"></i> Close</button>
+                <button type="button" class="btn btn-sm" onclick="closeChatListPopup()">Close</button>
             </div>
         </div>
 
@@ -1615,11 +1593,8 @@
                     <div class="header-sub">{{ target_user.private_id }}</div>
                 </div>
             </div>
-            <a href="javascript:history.back()" class="btn btn-sm">
-                <i class="fa-solid fa-arrow-left"></i> Back
-            </a>
+            <a href="javascript:history.back()" class="btn btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
         </div>
-
         <div class="scroll-body">
             <div class="card" style="max-width: 520px; margin: 12px auto;">
                 <div class="row-gap" style="margin-bottom: 12px;">
@@ -1627,81 +1602,28 @@
                         {% if target_user.avatar %}<img src="{{ target_user.avatar.url }}" alt="Avatar">{% else %}{{ target_user.initial }}{% endif %}
                     </div>
                     <div>
-                        <div class="row-gap">
-                            <h2 class="header-title" style="font-size: 20px;">{{ target_user.name }}</h2>
-                            {% if target_user.is_creator %}
-                                <span class="verify-mark creator" title="Creator"><i class="fa-solid fa-check"></i></span>
-                            {% elif target_user.is_admin %}
-                                <span class="verify-mark admin" title="Admin"><i class="fa-solid fa-check"></i></span>
-                            {% elif target_user.is_bot %}
-                                <span class="verify-mark bot" title="Bot"><i class="fa-solid fa-robot"></i></span>
-                            {% endif %}
-                        </div>
+                        <h2 class="header-title" style="font-size: 19px;">{{ target_user.name }}</h2>
                         <div class="row-gap" style="margin-top: 6px;">
                             <span class="badge">{{ target_user.private_id }}</span>
                             <span class="badge">{{ target_user.role|upper }}</span>
                         </div>
                     </div>
                 </div>
-
                 <div class="muted" style="margin-bottom: 12px;">{{ target_user.bio|default:"No bio." }}</div>
-
-                {% if not target_user.is_bot %}
-                    <div class="info-grid" style="margin-bottom: 14px;">
-                        <div class="info-pill-box">
-                            <div class="muted">Email</div>
-                            <div style="font-size: 13px; font-weight: 600;">{{ target_user.email }}</div>
-                        </div>
-                        <div class="info-pill-box">
-                            <div class="muted">Role</div>
-                            <div style="font-size: 13px; font-weight: 600;">{{ target_user.role|upper }}</div>
-                        </div>
-                        <div class="info-pill-box">
-                            <div class="muted">Gender</div>
-                            <div style="font-size: 13px; font-weight: 600;">{{ target_user.get_gender_display|default:"Not set" }}</div>
-                        </div>
-                        <div class="info-pill-box">
-                            <div class="muted">Birthday</div>
-                            <div style="font-size: 13px; font-weight: 600;">{{ target_user.birthday|default:"Not set" }}</div>
-                        </div>
-                    </div>
-                {% endif %}
-
-                {% if target_user.is_bot %}
-                    <a href="{% url 'chat_room' target_chat_slug %}" class="btn btn-accent btn-sm">
-                        <i class="fa-solid fa-message"></i> Chat
-                    </a>
-                {% elif target_user.private_id != active_profile.private_id %}
+                {% if target_user.private_id != active_profile.private_id and not target_user.is_bot %}
                     <div class="row-gap">
-                        <a href="{% url 'chat_room' target_chat_slug %}" class="btn btn-accent btn-sm">
-                            <i class="fa-solid fa-message"></i> DM
-                        </a>
-                        {% if is_friend %}
-                            <form method="post" action="{% url 'unfriend' %}" style="margin: 0;">
-                                {% csrf_token %}
-                                <input type="hidden" name="private_id" value="{{ target_user.private_id }}">
-                                <button type="submit" class="btn btn-sm"><i class="fa-solid fa-user-minus"></i> Unfriend</button>
-                            </form>
-                        {% elif is_pending %}
-                            <span class="badge">Pending</span>
-                        {% elif not is_blocked %}
-                            <form method="post" action="{% url 'send_friend_request' %}" style="margin: 0;">
-                                {% csrf_token %}
-                                <input type="hidden" name="private_id" value="{{ target_user.private_id }}">
-                                <button type="submit" class="btn btn-sm"><i class="fa-solid fa-user-plus"></i> Add Friend</button>
-                            </form>
-                        {% endif %}
+                        <a href="{% url 'chat_room' target_chat_slug %}" class="btn btn-accent btn-sm"><i class="fa-solid fa-message"></i> DM</a>
                         {% if is_blocked %}
                             <form method="post" action="{% url 'unblock_account' %}" style="margin: 0;">
                                 {% csrf_token %}
                                 <input type="hidden" name="private_id" value="{{ target_user.private_id }}">
-                                <button type="submit" class="btn btn-sm"><i class="fa-solid fa-unlock"></i> Unblock</button>
+                                <button type="submit" class="btn btn-sm">Unblock</button>
                             </form>
                         {% else %}
                             <form method="post" action="{% url 'block_account' %}" style="margin: 0;">
                                 {% csrf_token %}
                                 <input type="hidden" name="private_id" value="{{ target_user.private_id }}">
-                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-ban"></i> Block</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Block</button>
                             </form>
                         {% endif %}
                     </div>
@@ -1718,119 +1640,35 @@
                     <div class="header-sub">Group Profile</div>
                 </div>
             </div>
-            <a href="{% url 'chat_room' group_room.slug %}" class="btn btn-sm">
-                <i class="fa-solid fa-arrow-left"></i> Back
-            </a>
+            <a href="{% url 'chat_room' group_room.slug %}" class="btn btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
         </div>
-
         <div class="scroll-body">
             <div class="card" style="max-width: 600px; margin: 12px auto;">
                 <div class="row-between" style="margin-bottom: 12px;">
-                    <div class="row-gap">
-                        <div class="avatar-circle avatar-lg">{{ group_room.initial }}</div>
-                        <div>
-                            <h2 class="header-title" style="font-size: 20px;">{{ group_room.title }}</h2>
-                            <div class="muted">{{ group_room.bio|default:"Group room" }}</div>
-                        </div>
+                    <div>
+                        <h2 class="header-title" style="font-size: 19px;">{{ group_room.title }}</h2>
+                        <div class="muted">{{ group_room.bio|default:"Group room" }}</div>
                     </div>
-                </div>
-
-                <div class="row-between" style="margin-bottom: 14px; flex-wrap: wrap;">
-                    <div class="row-gap">
-                        <a href="{% url 'chat_room' group_room.slug %}" class="icon-action-btn" title="Chat">
-                            <i class="fa-solid fa-message"></i>
-                        </a>
-                        {% if can_manage %}
-                            <button type="button" class="icon-action-btn" onclick="toggleGroupBox('grp-edit-box')" title="Edit Group">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button type="button" class="icon-action-btn" onclick="toggleGroupBox('grp-add-box')" title="Add Member">
-                                <i class="fa-solid fa-user-plus"></i>
-                            </button>
-                            <button type="button" class="icon-action-btn" onclick="toggleGroupBox('grp-settings-box')" title="Group Settings & Invite Link">
-                                <i class="fa-solid fa-gear"></i>
-                            </button>
-                        {% endif %}
-                    </div>
-
                     <div class="row-gap">
                         {% if is_member %}
                             <form method="post" action="{% url 'leave_group' group_room.slug %}" style="margin: 0;">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Leave Group</button>
+                                <button type="submit" class="btn btn-sm">Leave</button>
                             </form>
                         {% endif %}
                         {% if can_manage %}
                             <form method="post" action="{% url 'delete_group' group_room.slug %}" style="margin: 0;">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i> Delete Group</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         {% endif %}
                     </div>
                 </div>
-
-                {% if can_manage %}
-                    <div id="grp-edit-box" class="collapse-panel">
-                        <form method="post" action="{% url 'group_profile_update' group_room.slug %}">
-                            {% csrf_token %}
-                            <label>Group Name</label>
-                            <input type="text" name="title" value="{{ group_room.title }}" required>
-                            <label>Group Description</label>
-                            <textarea name="bio" rows="2">{{ group_room.bio }}</textarea>
-                            <button type="submit" class="btn btn-accent btn-sm"><i class="fa-solid fa-check"></i> Save Group</button>
-                        </form>
-                    </div>
-
-                    <div id="grp-add-box" class="collapse-panel">
-                        <form method="post" action="{% url 'group_member_action' group_room.slug %}" class="row-gap">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="invite">
-                            <input type="text" name="target_pid" placeholder="Stalk-000002" style="margin-bottom: 0; flex: 1;" required>
-                            <button type="submit" class="btn btn-accent btn-sm"><i class="fa-solid fa-user-plus"></i> Add</button>
-                        </form>
-                    </div>
-
-                    <div id="grp-settings-box" class="collapse-panel">
-                        <label>Group Invite Link</label>
-                        <div class="row-gap">
-                            <input type="text" id="group-invite-link" value="{{ invite_url }}" readonly style="margin-bottom: 0; flex: 1;">
-                            <button type="button" class="btn btn-accent btn-sm" onclick="copyInviteLink()">
-                                <i class="fa-solid fa-link"></i> Copy Link
-                            </button>
-                        </div>
-                    </div>
-                {% endif %}
-
-                <div class="section-title" style="margin-top: 14px;"><i class="fa-solid fa-users"></i> Members</div>
-                {% for gm in memberships %}
-                    <div class="list-tile" style="justify-content: space-between;">
-                        <a href="{% url 'user_profile_detail' gm.member.private_id %}" class="header-profile-link">
-                            <div class="avatar-circle">
-                                {% if gm.member.avatar %}<img src="{{ gm.member.avatar.url }}" alt="Avatar">{% else %}{{ gm.member.initial }}{% endif %}
-                            </div>
-                            <div>
-                                <strong>{{ gm.member.name }}</strong>
-                                <div class="tile-sub">{{ gm.member.private_id }}{% if gm.is_banned %} · BANNED{% endif %}</div>
-                            </div>
-                        </a>
-                        {% if can_manage and gm.member.private_id != active_profile.private_id %}
-                            <div class="row-gap">
-                                <form method="post" action="{% url 'group_member_action' group_room.slug %}" style="margin: 0;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="kick">
-                                    <input type="hidden" name="target_pid" value="{{ gm.member.private_id }}">
-                                    <button type="submit" class="btn btn-sm">Kick</button>
-                                </form>
-                                <form method="post" action="{% url 'group_member_action' group_room.slug %}" style="margin: 0;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="ban">
-                                    <input type="hidden" name="target_pid" value="{{ gm.member.private_id }}">
-                                    <button type="submit" class="btn btn-danger btn-sm">Ban</button>
-                                </form>
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
+                <label>Random Invite Code</label>
+                <div class="row-gap">
+                    <input type="text" id="group-invite-code" value="{{ invite_code }}" readonly style="margin-bottom: 0; flex: 1;">
+                    <button type="button" class="btn btn-accent btn-sm" onclick="copyInviteCode()"><i class="fa-solid fa-copy"></i> Copy</button>
+                </div>
             </div>
         </div>
 
@@ -1844,16 +1682,9 @@
                     <div>
                         <div class="row-gap">
                             <h1 class="header-title">{{ header_title }}</h1>
-                            {% if header_badge_role == 'creator' %}
-                                <span class="verify-mark creator"><i class="fa-solid fa-check"></i></span>
-                            {% elif header_badge_role == 'admin' %}
-                                <span class="verify-mark admin"><i class="fa-solid fa-check"></i></span>
-                            {% elif header_badge_role == 'bot' %}
-                                <span class="verify-mark bot"><i class="fa-solid fa-robot"></i></span>
-                            {% endif %}
                             {% if room_muted %}<i class="fa-solid fa-bell-slash" style="font-size: 12px;"></i>{% endif %}
                         </div>
-                        <div class="header-sub">{{ header_sub }}</div>
+                        <div class="header-sub" id="room-status-sub">{{ header_sub }}</div>
                     </div>
                 </a>
             {% else %}
@@ -1864,19 +1695,23 @@
                             <h1 class="header-title">{{ header_title }}</h1>
                             {% if room_muted %}<i class="fa-solid fa-bell-slash" style="font-size: 12px;"></i>{% endif %}
                         </div>
-                        <div class="header-sub">{{ header_sub }}</div>
+                        <div class="header-sub" id="room-status-sub">{{ header_sub }}</div>
                     </div>
                 </div>
             {% endif %}
 
             <div class="row-gap">
                 {% if is_random_room and matched_partner %}
-                    <form method="post" action="{% url 'send_friend_request' %}" style="margin: 0;">
-                        {% csrf_token %}
-                        <input type="hidden" name="private_id" value="{{ matched_partner.private_id }}">
-                        <input type="hidden" name="next" value="/room/{{ room_name }}/">
-                        <button type="submit" class="btn btn-accent btn-sm"><i class="fa-solid fa-user-plus"></i> Add</button>
-                    </form>
+                    {% if mutual_revealed %}
+                        <span class="badge badge-accent"><i class="fa-solid fa-user-check"></i> Revealed</span>
+                    {% else %}
+                        <form method="post" action="{% url 'request_mutual_reveal' room_name %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-accent btn-sm">
+                                <i class="fa-solid fa-eye"></i> {% if my_reveal_requested %}Reveal Sent{% else %}Reveal{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
                     <form method="post" action="{% url 'skip_random_match' room_name %}" style="margin: 0;">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-sm"><i class="fa-solid fa-forward"></i> Skip</button>
@@ -1907,14 +1742,25 @@
                                 </button>
                             </form>
                             {% if dm_partner and not dm_partner.is_bot %}
-                                <form method="post" action="{% url 'room_header_action' room_name %}" style="margin: 0;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="block">
-                                    <input type="hidden" name="target_pid" value="{{ dm_partner.private_id }}">
-                                    <button type="submit" class="btn btn-danger btn-sm" style="width: 100%; justify-content: flex-start;">
-                                        <i class="fa-solid fa-ban"></i> Block
-                                    </button>
-                                </form>
+                                {% if i_blocked_dm %}
+                                    <form method="post" action="{% url 'room_header_action' room_name %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="unblock">
+                                        <input type="hidden" name="target_pid" value="{{ dm_partner.private_id }}">
+                                        <button type="submit" class="btn btn-accent btn-sm" style="width: 100%; justify-content: flex-start;">
+                                            <i class="fa-solid fa-unlock"></i> Unblock
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'room_header_action' room_name %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="block">
+                                        <input type="hidden" name="target_pid" value="{{ dm_partner.private_id }}">
+                                        <button type="submit" class="btn btn-danger btn-sm" style="width: 100%; justify-content: flex-start;">
+                                            <i class="fa-solid fa-ban"></i> Block
+                                        </button>
+                                    </form>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -1948,19 +1794,19 @@
 
                 <div class="right-pane" style="padding-bottom: 14px;">
                     <div id="msg-search-box" style="display: none; margin-bottom: 8px;">
-                        <input type="text" id="in-room-search" placeholder="Search messages in this chat..." oninput="filterRoomMessages(this.value)" style="margin-bottom: 0;">
+                        <input type="text" id="in-room-search" placeholder="Search messages..." oninput="filterRoomMessages(this.value)" style="margin-bottom: 0;">
                     </div>
 
-                    {% if active_profile.is_banned %}
-                        <div class="badge badge-danger" style="margin-bottom: 8px; padding: 8px;">
-                            <i class="fa-solid fa-ban"></i> Account suspended
+                    {% if is_blocked_in_dm %}
+                        <div class="badge badge-danger" style="margin-bottom: 8px; padding: 8px; justify-content: center;">
+                            <i class="fa-solid fa-ban"></i> Messaging blocked. Unblock to send messages.
                         </div>
                     {% endif %}
 
                     <div id="chat-log">
                         {% for m in messages %}
-                            {% if m.sender_private_id == active_profile.private_id %}
-                                <div class="bubble-wrap mine" id="msg-{{ m.id }}" data-search="{{ m.sender_name|lower }} {{ m.content|lower }}">
+                            <div class="msg-group {% if m.sender_private_id == active_profile.private_id %}mine{% else %}other{% endif %}" id="msg-{{ m.id }}" data-search="{{ m.sender_name|lower }} {{ m.content|lower }}">
+                                <div class="bubble-wrap">
                                     {% if m.avatar_link %}
                                         <a href="{{ m.avatar_link }}" class="msg-avatar-link">
                                             <div class="msg-avatar">
@@ -1970,84 +1816,61 @@
                                     {% else %}
                                         <div class="msg-avatar">{{ m.sender_initial }}</div>
                                     {% endif %}
-                                    <div class="chat-bubble" onclick="openMsgMenu({{ m.id }}, '{{ m.sender_private_id|escapejs }}')">
-                                        <div class="row-gap" style="margin-bottom: 4px;">
+                                    <div class="chat-bubble" onclick="toggleInlinePopover({{ m.id }}, '{{ m.sender_private_id|escapejs }}')">
+                                        <div class="row-gap" style="margin-bottom: 3px;">
                                             <strong style="font-size: 12px;">{{ m.sender_name }}</strong>
-                                            {% if m.sender_role == 'creator' %}<span class="verify-mark creator"><i class="fa-solid fa-check"></i></span>{% elif m.sender_role == 'admin' %}<span class="verify-mark admin"><i class="fa-solid fa-check"></i></span>{% endif %}
                                             <span class="muted">{{ m.timestamp }}</span>
                                             {% if m.is_edited %}<span class="muted">(edited)</span>{% endif %}
                                         </div>
                                         {% if m.reply_to %}<div class="reply-quote">{{ m.reply_to }}</div>{% endif %}
-                                        {% if m.content %}<div class="msg-text" style="font-size: 14px;">{{ m.content }}</div>{% endif %}
+                                        {% if m.content %}<div class="msg-text" style="font-size: 13.5px;">{{ m.content }}</div>{% endif %}
                                         {% if m.has_image %}
-                                            <img src="{{ m.image_url }}" alt="Photo" class="msg-img" onclick="event.stopPropagation(); openLightbox('{{ m.image_url|escapejs }}', '{{ m.download_url|escapejs }}')">
-                                            <div class="row-gap" style="margin-top: 8px;" onclick="event.stopPropagation();">
-                                                <a href="{{ m.download_url }}" class="btn btn-accent btn-sm"><i class="fa-solid fa-download"></i> Download</a>
-                                                <span class="muted">24h</span>
+                                            <img src="{{ m.image_url }}" alt="Photo" class="msg-img" onclick="event.stopPropagation(); handlePhotoTap({{ m.id }}, '{{ m.image_url|escapejs }}', '{{ m.download_url|default:''|escapejs }}', '{{ m.view_mode }}', {{ m.view_seconds }}, this)">
+                                            <div class="row-gap" style="margin-top: 6px;" onclick="event.stopPropagation();">
+                                                {% if m.view_mode == 'once' %}
+                                                    <span class="badge badge-warn"><i class="fa-solid fa-eye-slash"></i> View Once</span>
+                                                {% elif m.view_mode == 'timed' %}
+                                                    <span class="badge badge-accent"><i class="fa-solid fa-clock"></i> {{ m.view_seconds }}s</span>
+                                                {% elif m.download_url %}
+                                                    <a href="{{ m.download_url }}" class="btn btn-accent btn-sm"><i class="fa-solid fa-download"></i> Download</a>
+                                                {% endif %}
                                             </div>
                                         {% endif %}
-                                    </div>
-                                </div>
-                            {% else %}
-                                <div class="bubble-wrap other" id="msg-{{ m.id }}" data-search="{{ m.sender_name|lower }} {{ m.content|lower }}">
-                                    {% if m.avatar_link %}
-                                        <a href="{{ m.avatar_link }}" class="msg-avatar-link">
-                                            <div class="msg-avatar">
-                                                {% if m.sender_avatar_url %}<img src="{{ m.sender_avatar_url }}" alt="Avatar">{% else %}{{ m.sender_initial }}{% endif %}
-                                            </div>
-                                        </a>
-                                    {% else %}
-                                        <div class="msg-avatar">{{ m.sender_initial }}</div>
-                                    {% endif %}
-                                    <div class="chat-bubble" onclick="openMsgMenu({{ m.id }}, '{{ m.sender_private_id|escapejs }}')">
-                                        <div class="row-gap" style="margin-bottom: 4px;">
-                                            <strong style="font-size: 12px;">{{ m.sender_name }}</strong>
-                                            {% if m.sender_role == 'creator' %}<span class="verify-mark creator"><i class="fa-solid fa-check"></i></span>{% elif m.sender_role == 'admin' %}<span class="verify-mark admin"><i class="fa-solid fa-check"></i></span>{% elif m.sender_role == 'bot' %}<span class="verify-mark bot"><i class="fa-solid fa-robot"></i></span>{% endif %}
-                                            <span class="muted">{{ m.timestamp }}</span>
-                                            {% if m.is_edited %}<span class="muted">(edited)</span>{% endif %}
+                                        <div class="reactions-row" id="rx-{{ m.id }}">
+                                            {% for em, cnt in m.reactions.items %}
+                                                <span class="rx-chip" onclick="event.stopPropagation(); sendReaction({{ m.id }}, '{{ em|escapejs }}')">{{ em }} {{ cnt }}</span>
+                                            {% endfor %}
                                         </div>
-                                        {% if m.reply_to %}<div class="reply-quote">{{ m.reply_to }}</div>{% endif %}
-                                        {% if m.content %}<div class="msg-text" style="font-size: 14px;">{{ m.content }}</div>{% endif %}
-                                        {% if m.has_image %}
-                                            <img src="{{ m.image_url }}" alt="Photo" class="msg-img" onclick="event.stopPropagation(); openLightbox('{{ m.image_url|escapejs }}', '{{ m.download_url|escapejs }}')">
-                                            <div class="row-gap" style="margin-top: 8px;" onclick="event.stopPropagation();">
-                                                <a href="{{ m.download_url }}" class="btn btn-accent btn-sm"><i class="fa-solid fa-download"></i> Download</a>
-                                                <span class="muted">24h</span>
-                                            </div>
-                                        {% endif %}
                                     </div>
                                 </div>
-                            {% endif %}
+                                <div class="inline-msg-popover" id="pop-{{ m.id }}"></div>
+                            </div>
                         {% endfor %}
                     </div>
 
                     <div id="reply-bar" class="reply-bar">
                         <span id="reply-bar-text"></span>
-                        <button type="button" class="btn btn-sm" onclick="clearReply()">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                        <button type="button" class="btn btn-sm" onclick="clearReply()"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
-                    <div id="photo-draft-bar" class="photo-draft-bar">
-                        <span id="photo-draft-name"></span>
-                        <button type="button" class="btn btn-sm" onclick="clearPhotoDraft()">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                    <div id="photo-options-bar" class="photo-options-bar">
+                        <span id="photo-file-label" style="font-weight: 600;"></span>
+                        <select id="photo-view-mode" style="width: auto; margin-bottom: 0; padding: 5px 10px; font-size: 12px;" onchange="toggleCustomSeconds(this.value)">
+                            <option value="normal">Standard</option>
+                            <option value="once">View Once</option>
+                            <option value="timed">Timed View</option>
+                        </select>
+                        <input type="number" id="photo-view-seconds" value="5" min="1" max="300" style="display: none; width: 76px; margin-bottom: 0; padding: 5px 8px; font-size: 12px;" placeholder="Sec">
+                        <button type="button" class="btn btn-sm" onclick="clearPhotoDraft()"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
                     <div class="composer-box">
                         <div class="composer-inner">
-                            <input id="msg-input" type="text" placeholder="Message or photo caption..." {% if active_profile.is_banned or is_bot_room %}disabled{% endif %}>
-                            <input id="img-input" type="file" accept="image/*" style="display: none;" {% if active_profile.is_banned or is_bot_room %}disabled{% endif %}>
-                            <button type="button" class="btn btn-sm" id="img-btn" {% if active_profile.is_banned or is_bot_room %}disabled{% endif %}>
-                                <i class="fa-solid fa-image"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm" id="emoji-btn" {% if active_profile.is_banned or is_bot_room %}disabled{% endif %}>
-                                <i class="fa-regular fa-face-smile"></i>
-                            </button>
-                            <button type="button" class="btn btn-accent btn-sm" id="send-btn" {% if active_profile.is_banned or is_bot_room %}disabled{% endif %}>
-                                <i class="fa-solid fa-paper-plane"></i>
-                            </button>
+                            <input id="msg-input" type="text" placeholder="Message..." {% if active_profile.is_banned or is_bot_room or is_blocked_in_dm %}disabled{% endif %}>
+                            <input id="img-input" type="file" accept="image/*" style="display: none;" {% if active_profile.is_banned or is_bot_room or is_blocked_in_dm %}disabled{% endif %}>
+                            <button type="button" class="btn btn-sm" id="img-btn" {% if active_profile.is_banned or is_bot_room or is_blocked_in_dm %}disabled{% endif %}><i class="fa-solid fa-image"></i></button>
+                            <button type="button" class="btn btn-sm" id="emoji-btn" {% if active_profile.is_banned or is_bot_room or is_blocked_in_dm %}disabled{% endif %}><i class="fa-regular fa-face-smile"></i></button>
+                            <button type="button" class="btn btn-accent btn-sm" id="send-btn" {% if active_profile.is_banned or is_bot_room or is_blocked_in_dm %}disabled{% endif %}><i class="fa-solid fa-paper-plane"></i></button>
                         </div>
                         <emoji-picker></emoji-picker>
                     </div>
@@ -2055,42 +1878,20 @@
             </div>
         </div>
 
-        <!-- Photo Lightbox Modal -->
         <div class="lightbox-overlay" id="photo-lightbox" onclick="closeLightbox()">
-            <img id="lightbox-img" class="lightbox-img" src="" alt="Full preview" onclick="event.stopPropagation();">
-            <div class="row-gap" style="margin-top: 14px;" onclick="event.stopPropagation();">
+            <img id="lightbox-img" class="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation();">
+            <div class="muted" id="lightbox-timer-text" style="margin-top: 8px; color: #f8fafc;"></div>
+            <div class="row-gap" style="margin-top: 10px;" onclick="event.stopPropagation();">
                 <a id="lightbox-dl" href="#" class="btn btn-accent btn-sm"><i class="fa-solid fa-download"></i> Download</a>
                 <button type="button" class="btn btn-sm" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Close</button>
             </div>
         </div>
 
-        <!-- Long-Press Message Pop-up Menu -->
-        <div class="popup-backdrop" id="msg-popup" onclick="closeMsgMenu()">
-            <div class="popup-card" onclick="event.stopPropagation();">
-                <button type="button" class="btn btn-sm" id="pop-copy-btn">
-                    <i class="fa-solid fa-copy"></i> Copy
-                </button>
-                <button type="button" class="btn btn-sm" id="pop-reply-btn">
-                    <i class="fa-solid fa-reply"></i> Reply
-                </button>
-                <button type="button" class="btn btn-sm" id="pop-edit-btn">
-                    <i class="fa-solid fa-pen"></i> Edit
-                </button>
-                <button type="button" class="btn btn-danger btn-sm" id="pop-delete-btn">
-                    <i class="fa-solid fa-trash"></i> Delete
-                </button>
-                <button type="button" class="btn btn-sm" onclick="closeMsgMenu()">
-                    <i class="fa-solid fa-xmark"></i> Close
-                </button>
-            </div>
-        </div>
-
-        <!-- Custom Pop-up Modal for Editing Own Message & Photo -->
         <div class="popup-backdrop" id="edit-modal" onclick="closeEditModal()">
-            <div class="popup-card" style="max-width: 380px;" onclick="event.stopPropagation();">
+            <div class="popup-card" style="max-width: 360px;" onclick="event.stopPropagation();">
                 <strong>Edit Message</strong>
                 <label>Text</label>
-                <textarea id="edit-modal-text" rows="3"></textarea>
+                <textarea id="edit-modal-text" rows="2"></textarea>
                 <label>Replace Photo (optional)</label>
                 <input type="file" id="edit-modal-photo" accept="image/*">
                 <div class="row-gap">
@@ -2104,7 +1905,8 @@
         <script>
             const roomName = JSON.parse(document.getElementById('room-name').textContent);
             const myPid = "{{ active_profile.private_id|escapejs }}";
-            const isRandomRoom = roomName.startsWith('rnd_');
+            const originalSub = "{{ header_sub|escapejs }}";
+            const isMutedRoom = {{ room_muted|yesno:"true,false" }};
 
             const chatLog = document.getElementById('chat-log');
             const msgInput = document.getElementById('msg-input');
@@ -2115,34 +1917,91 @@
             const sendBtn = document.getElementById('send-btn');
             const replyBar = document.getElementById('reply-bar');
             const replyBarText = document.getElementById('reply-bar-text');
-            const photoDraftBar = document.getElementById('photo-draft-bar');
-            const photoDraftName = document.getElementById('photo-draft-name');
-            const popupBackdrop = document.getElementById('msg-popup');
-            const popCopyBtn = document.getElementById('pop-copy-btn');
-            const popReplyBtn = document.getElementById('pop-reply-btn');
-            const popEditBtn = document.getElementById('pop-edit-btn');
-            const popDeleteBtn = document.getElementById('pop-delete-btn');
+            const photoOptionsBar = document.getElementById('photo-options-bar');
+            const photoFileLabel = document.getElementById('photo-file-label');
+            const photoViewMode = document.getElementById('photo-view-mode');
+            const photoViewSeconds = document.getElementById('photo-view-seconds');
             const editModal = document.getElementById('edit-modal');
             const editModalText = document.getElementById('edit-modal-text');
             const editModalPhoto = document.getElementById('edit-modal-photo');
 
             let activeReply = "";
             let selectedMsgId = null;
+            let lightboxCountdown = null;
+            let typingTimeout = null;
 
             chatLog.scrollTop = chatLog.scrollHeight;
 
-            function openLightbox(imgUrl, dlUrl) {
+            function playSoftChime() {
+                if (isMutedRoom) return;
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.14);
+                } catch (e) {}
+            }
+
+            function toggleCustomSeconds(mode) {
+                photoViewSeconds.style.display = (mode === 'timed') ? 'inline-block' : 'none';
+            }
+
+            function handlePhotoTap(msgId, imgUrl, dlUrl, viewMode, sec, imgEl) {
                 const lb = document.getElementById('photo-lightbox');
                 const lbImg = document.getElementById('lightbox-img');
                 const lbDl = document.getElementById('lightbox-dl');
-                if (lb && lbImg) {
-                    lbImg.src = imgUrl;
-                    if (lbDl) lbDl.href = dlUrl || imgUrl;
+                const lbTimer = document.getElementById('lightbox-timer-text');
+                clearInterval(lightboxCountdown);
+
+                lbImg.src = imgUrl;
+                if (dlUrl) {
+                    lbDl.style.display = 'inline-flex';
+                    lbDl.href = dlUrl;
+                } else {
+                    lbDl.style.display = 'none';
+                }
+
+                if (viewMode === 'once') {
+                    lbTimer.textContent = 'View Once — disappears when closed';
+                    lb.classList.add('open');
+                    fetch(`/message/${msgId}/view-once/`, {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                    });
+                    if (imgEl && imgEl.parentElement) {
+                        setTimeout(() => {
+                            if (imgEl && imgEl.parentElement) imgEl.remove();
+                        }, 300);
+                    }
+                } else if (viewMode === 'timed') {
+                    let rem = sec || 5;
+                    lbTimer.textContent = `Disappears in ${rem}s`;
+                    lb.classList.add('open');
+                    lightboxCountdown = setInterval(() => {
+                        rem -= 1;
+                        if (rem <= 0) {
+                            clearInterval(lightboxCountdown);
+                            closeLightbox();
+                            if (imgEl) imgEl.remove();
+                        } else {
+                            lbTimer.textContent = `Disappears in ${rem}s`;
+                        }
+                    }, 1000);
+                } else {
+                    lbTimer.textContent = '';
                     lb.classList.add('open');
                 }
             }
 
             function closeLightbox() {
+                clearInterval(lightboxCountdown);
                 const lb = document.getElementById('photo-lightbox');
                 if (lb) lb.classList.remove('open');
             }
@@ -2158,16 +2017,14 @@
                 if (menu) menu.classList.remove('open');
                 if (box) {
                     box.style.display = (box.style.display === 'none') ? 'block' : 'none';
-                    const inp = document.getElementById('in-room-search');
-                    if (inp && box.style.display === 'block') inp.focus();
                 }
             }
 
             function filterRoomMessages(q) {
                 const query = (q || '').trim().toLowerCase();
-                document.querySelectorAll('#chat-log .bubble-wrap').forEach(r => {
-                    const hay = r.getAttribute('data-search') || '';
-                    r.style.display = (!query || hay.includes(query)) ? 'flex' : 'none';
+                document.querySelectorAll('#chat-log .msg-group').forEach(g => {
+                    const hay = g.getAttribute('data-search') || '';
+                    g.style.display = (!query || hay.includes(query)) ? 'flex' : 'none';
                 });
             }
 
@@ -2179,36 +2036,120 @@
 
             function clearPhotoDraft() {
                 imgInput.value = "";
-                photoDraftName.textContent = "";
-                photoDraftBar.classList.remove('active');
+                photoFileLabel.textContent = "";
+                photoViewMode.value = "normal";
+                photoViewSeconds.style.display = "none";
+                photoOptionsBar.classList.remove('active');
             }
 
             function triggerReplyForMsg(msgId) {
-                const wrap = document.getElementById(`msg-${msgId}`);
-                if (!wrap) return;
-                const who = wrap.querySelector('strong')?.textContent || 'User';
-                const txt = wrap.querySelector('.msg-text')?.textContent || 'Photo';
+                const grp = document.getElementById(`msg-${msgId}`);
+                if (!grp) return;
+                const who = grp.querySelector('strong')?.textContent || 'User';
+                const txt = grp.querySelector('.msg-text')?.textContent || 'Photo';
                 activeReply = `${who}: ${txt.slice(0, 80)}`;
                 replyBarText.textContent = `Replying to ${activeReply}`;
                 replyBar.classList.add('active');
                 msgInput.focus();
             }
 
-            function openMsgMenu(msgId, senderPid) {
-                selectedMsgId = msgId;
-                const isMine = (senderPid === myPid);
-                popEditBtn.style.display = isMine ? 'inline-flex' : 'none';
-                popDeleteBtn.style.display = isMine ? 'inline-flex' : 'none';
-                popupBackdrop.classList.add('open');
+            function sendReaction(msgId, emoji) {
+                socket.send(JSON.stringify({
+                    action: 'react',
+                    message_id: msgId,
+                    emoji: emoji,
+                    private_id: myPid
+                }));
             }
 
-            function closeMsgMenu() {
-                popupBackdrop.classList.remove('open');
+            function renderReactions(msgId, reactionsObj) {
+                const row = document.getElementById(`rx-${msgId}`);
+                if (!row) return;
+                row.innerHTML = '';
+                Object.entries(reactionsObj || {}).forEach(([em, cnt]) => {
+                    if (cnt > 0) {
+                        const chip = document.createElement('span');
+                        chip.className = 'rx-chip';
+                        chip.textContent = `${em} ${cnt}`;
+                        chip.onclick = ev => {
+                            ev.stopPropagation();
+                            sendReaction(msgId, em);
+                        };
+                        row.appendChild(chip);
+                    }
+                });
+            }
+
+            function toggleInlinePopover(msgId, senderPid) {
+                document.querySelectorAll('.inline-msg-popover.open').forEach(p => {
+                    if (p.id !== `pop-${msgId}`) p.classList.remove('open');
+                });
+                const pop = document.getElementById(`pop-${msgId}`);
+                if (!pop) return;
+                if (pop.classList.contains('open')) {
+                    pop.classList.remove('open');
+                    return;
+                }
+                selectedMsgId = msgId;
+                const isMine = (senderPid === myPid);
+                pop.innerHTML = '';
+
+                ['❤️', '👍', '😂', '😮', '😢'].forEach(em => {
+                    const rb = document.createElement('button');
+                    rb.type = 'button';
+                    rb.className = 'btn btn-sm';
+                    rb.style.padding = '3px 7px';
+                    rb.textContent = em;
+                    rb.onclick = () => {
+                        sendReaction(msgId, em);
+                        pop.classList.remove('open');
+                    };
+                    pop.appendChild(rb);
+                });
+
+                const rp = document.createElement('button');
+                rp.type = 'button';
+                rp.className = 'btn btn-sm';
+                rp.innerHTML = '<i class="fa-solid fa-reply"></i>';
+                rp.onclick = () => {
+                    triggerReplyForMsg(msgId);
+                    pop.classList.remove('open');
+                };
+                pop.appendChild(rp);
+
+                if (isMine) {
+                    const ed = document.createElement('button');
+                    ed.type = 'button';
+                    ed.className = 'btn btn-sm';
+                    ed.innerHTML = '<i class="fa-solid fa-pen"></i>';
+                    ed.onclick = () => {
+                        pop.classList.remove('open');
+                        openEditModal(msgId);
+                    };
+                    pop.appendChild(ed);
+
+                    const dl = document.createElement('button');
+                    dl.type = 'button';
+                    dl.className = 'btn btn-danger btn-sm';
+                    dl.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    dl.onclick = () => {
+                        pop.classList.remove('open');
+                        socket.send(JSON.stringify({
+                            action: 'delete',
+                            message_id: msgId,
+                            private_id: myPid
+                        }));
+                    };
+                    pop.appendChild(dl);
+                }
+
+                pop.classList.add('open');
             }
 
             function openEditModal(msgId) {
-                const wrap = document.getElementById(`msg-${msgId}`);
-                const txtEl = wrap?.querySelector('.msg-text');
+                selectedMsgId = msgId;
+                const grp = document.getElementById(`msg-${msgId}`);
+                const txtEl = grp?.querySelector('.msg-text');
                 editModalText.value = txtEl ? txtEl.textContent : '';
                 editModalPhoto.value = '';
                 editModal.classList.add('open');
@@ -2240,93 +2181,8 @@
                         private_id: myPid
                     }));
                     closeEditModal();
-                } else {
-                    alert('Could not edit message.');
                 }
             }
-
-            popCopyBtn.onclick = () => {
-                const wrap = document.getElementById(`msg-${selectedMsgId}`);
-                const txt = wrap?.querySelector('.msg-text')?.textContent;
-                if (txt && navigator.clipboard) {
-                    navigator.clipboard.writeText(txt);
-                }
-                closeMsgMenu();
-            };
-
-            popReplyBtn.onclick = () => {
-                triggerReplyForMsg(selectedMsgId);
-                closeMsgMenu();
-            };
-
-            popEditBtn.onclick = () => {
-                closeMsgMenu();
-                openEditModal(selectedMsgId);
-            };
-
-            popDeleteBtn.onclick = () => {
-                if (selectedMsgId) {
-                    socket.send(JSON.stringify({
-                        action: 'delete',
-                        message_id: selectedMsgId,
-                        private_id: myPid
-                    }));
-                }
-                closeMsgMenu();
-            };
-
-            function bindPressAndDrag(wrap, msgId, senderPid) {
-                const bubble = wrap.querySelector('.chat-bubble');
-                if (!bubble) return;
-                let pressTimer = null;
-                let startX = null;
-                let triggeredLongPress = false;
-
-                const startPress = (x) => {
-                    triggeredLongPress = false;
-                    startX = x;
-                    pressTimer = setTimeout(() => {
-                        triggeredLongPress = true;
-                        openMsgMenu(msgId, senderPid);
-                    }, 480);
-                };
-
-                const movePress = (x) => {
-                    if (startX !== null && Math.abs(x - startX) > 45) {
-                        clearTimeout(pressTimer);
-                        startX = null;
-                        triggerReplyForMsg(msgId);
-                    }
-                };
-
-                const endPress = () => {
-                    clearTimeout(pressTimer);
-                    startX = null;
-                };
-
-                bubble.addEventListener('mousedown', e => startPress(e.clientX));
-                bubble.addEventListener('mousemove', e => movePress(e.clientX));
-                bubble.addEventListener('mouseup', endPress);
-                bubble.addEventListener('mouseleave', endPress);
-
-                bubble.addEventListener('touchstart', e => {
-                    if (e.touches.length) startPress(e.touches[0].clientX);
-                }, { passive: true });
-                bubble.addEventListener('touchmove', e => {
-                    if (e.touches.length) movePress(e.touches[0].clientX);
-                }, { passive: true });
-                bubble.addEventListener('touchend', endPress);
-
-                bubble.addEventListener('click', e => {
-                    if (triggeredLongPress) e.preventDefault();
-                });
-            }
-
-            document.querySelectorAll('#chat-log .bubble-wrap').forEach(wrap => {
-                const msgId = parseInt(wrap.id.replace('msg-', ''), 10);
-                const isMine = wrap.classList.contains('mine');
-                bindPressAndDrag(wrap, msgId, isMine ? myPid : '');
-            });
 
             emojiBtn.addEventListener('click', () => emojiPicker.classList.toggle('shown'));
             emojiPicker.addEventListener('emoji-click', e => {
@@ -2338,81 +2194,61 @@
             imgInput.addEventListener('change', () => {
                 const file = imgInput.files[0];
                 if (file) {
-                    photoDraftName.textContent = `Photo selected: ${file.name} (add caption & tap Send)`;
-                    photoDraftBar.classList.add('active');
+                    photoFileLabel.textContent = file.name;
+                    photoOptionsBar.classList.add('active');
                 }
             });
 
             const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
             const socket = new WebSocket(`${wsScheme}://${window.location.host}/ws/stalk/${roomName}/`);
 
-            function buildBubbleElement(m) {
+            msgInput.addEventListener('input', () => {
+                socket.send(JSON.stringify({ action: 'typing', private_id: myPid, is_typing: true }));
+                clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(() => {
+                    socket.send(JSON.stringify({ action: 'typing', private_id: myPid, is_typing: false }));
+                }, 1200);
+            });
+
+            function buildMsgGroup(m) {
                 const isMine = (m.sender_private_id === myPid);
+                const grp = document.createElement('div');
+                grp.className = `msg-group ${isMine ? 'mine' : 'other'}`;
+                grp.id = `msg-${m.id}`;
+                grp.setAttribute('data-search', `${(m.sender_name || '').toLowerCase()} ${(m.content || '').toLowerCase()}`);
+
                 const wrap = document.createElement('div');
-                wrap.className = `bubble-wrap ${isMine ? 'mine' : 'other'}`;
-                wrap.id = `msg-${m.id}`;
-                wrap.setAttribute('data-search', `${(m.sender_name || '').toLowerCase()} ${(m.content || '').toLowerCase()}`);
+                wrap.className = 'bubble-wrap';
 
                 const av = document.createElement('div');
                 av.className = 'msg-avatar';
-                if (!isRandomRoom && m.sender_avatar_url) {
+                if (m.sender_avatar_url) {
                     const aImg = document.createElement('img');
                     aImg.src = m.sender_avatar_url;
                     aImg.alt = 'Avatar';
                     av.appendChild(aImg);
                 } else {
-                    av.textContent = isRandomRoom ? 'A' : (m.sender_initial || 'S');
+                    av.textContent = m.sender_initial || 'S';
                 }
-
-                if (!isRandomRoom && m.sender_private_id) {
-                    const avLink = document.createElement('a');
-                    avLink.href = `/user/${m.sender_private_id}/`;
-                    avLink.className = 'msg-avatar-link';
-                    avLink.appendChild(av);
-                    wrap.appendChild(avLink);
-                } else {
-                    wrap.appendChild(av);
-                }
+                wrap.appendChild(av);
 
                 const bubble = document.createElement('div');
                 bubble.className = 'chat-bubble';
-                bubble.onclick = () => openMsgMenu(m.id, m.sender_private_id);
+                bubble.onclick = () => toggleInlinePopover(m.id, m.sender_private_id);
 
                 const top = document.createElement('div');
                 top.className = 'row-gap';
-                top.style.marginBottom = '4px';
-
+                top.style.marginBottom = '3px';
                 const nm = document.createElement('strong');
                 nm.style.fontSize = '12px';
-                nm.textContent = isRandomRoom ? (isMine ? 'Anonymous (You)' : 'Anonymous') : m.sender_name;
+                nm.textContent = m.sender_name;
                 top.appendChild(nm);
-
-                if (!isRandomRoom) {
-                    if (m.sender_role === 'creator') {
-                        const vm = document.createElement('span');
-                        vm.className = 'verify-mark creator';
-                        vm.innerHTML = '<i class="fa-solid fa-check"></i>';
-                        top.appendChild(vm);
-                    } else if (m.sender_role === 'admin') {
-                        const vm = document.createElement('span');
-                        vm.className = 'verify-mark admin';
-                        vm.innerHTML = '<i class="fa-solid fa-check"></i>';
-                        top.appendChild(vm);
-                    } else if (m.sender_role === 'bot') {
-                        const vm = document.createElement('span');
-                        vm.className = 'verify-mark bot';
-                        vm.innerHTML = '<i class="fa-solid fa-robot"></i>';
-                        top.appendChild(vm);
-                    }
-                }
-
                 if (m.is_edited) {
                     const ed = document.createElement('span');
                     ed.className = 'muted';
                     ed.textContent = '(edited)';
                     top.appendChild(ed);
                 }
-
                 bubble.appendChild(top);
 
                 if (m.reply_to) {
@@ -2424,7 +2260,7 @@
                 if (m.content) {
                     const c = document.createElement('div');
                     c.className = 'msg-text';
-                    c.style.fontSize = '14px';
+                    c.style.fontSize = '13.5px';
                     c.textContent = m.content;
                     bubble.appendChild(c);
                 }
@@ -2433,57 +2269,69 @@
                     img.src = m.image_url;
                     img.alt = 'Photo';
                     img.className = 'msg-img';
+                    const vMode = m.view_mode || 'normal';
+                    const vSec = m.view_seconds || 5;
                     img.onclick = ev => {
                         ev.stopPropagation();
-                        openLightbox(m.image_url, m.download_url);
+                        handlePhotoTap(m.id, m.image_url, m.download_url || '', vMode, vSec, img);
                     };
                     bubble.appendChild(img);
 
                     const act = document.createElement('div');
                     act.className = 'row-gap';
-                    act.style.marginTop = '8px';
+                    act.style.marginTop = '6px';
                     act.onclick = ev => ev.stopPropagation();
-
-                    if (m.download_url) {
-                        const dl = document.createElement('a');
-                        dl.href = m.download_url;
-                        dl.className = 'btn btn-accent btn-sm';
-                        dl.innerHTML = '<i class="fa-solid fa-download"></i> Download';
-                        act.appendChild(dl);
+                    if (vMode === 'once') {
+                        act.innerHTML = '<span class="badge badge-warn"><i class="fa-solid fa-eye-slash"></i> View Once</span>';
+                    } else if (vMode === 'timed') {
+                        act.innerHTML = `<span class="badge badge-accent"><i class="fa-solid fa-clock"></i> ${vSec}s</span>`;
+                    } else if (m.download_url) {
+                        act.innerHTML = `<a href="${m.download_url}" class="btn btn-accent btn-sm"><i class="fa-solid fa-download"></i> Download</a>`;
                     }
-
-                    const exp = document.createElement('span');
-                    exp.className = 'muted';
-                    exp.textContent = '24h';
-                    act.appendChild(exp);
-
                     bubble.appendChild(act);
                 }
 
+                const rxRow = document.createElement('div');
+                rxRow.className = 'reactions-row';
+                rxRow.id = `rx-${m.id}`;
+                bubble.appendChild(rxRow);
+
+                const pop = document.createElement('div');
+                pop.className = 'inline-msg-popover';
+                pop.id = `pop-${m.id}`;
+
                 wrap.appendChild(bubble);
-                bindPressAndDrag(wrap, m.id, m.sender_private_id);
-                return wrap;
+                wrap.appendChild(pop);
+                grp.appendChild(wrap);
+                return grp;
             }
 
             function renderMsg(m) {
                 if (document.getElementById(`msg-${m.id}`)) return;
-                chatLog.appendChild(buildBubbleElement(m));
+                chatLog.appendChild(buildMsgGroup(m));
                 chatLog.scrollTop = chatLog.scrollHeight;
+                if (m.sender_private_id !== myPid) {
+                    playSoftChime();
+                }
             }
 
             socket.onmessage = e => {
                 const pkt = JSON.parse(e.data);
-                if (pkt.type === 'message') {
+                const subEl = document.getElementById('room-status-sub');
+                if (pkt.type === 'typing' && pkt.private_id !== myPid && subEl) {
+                    subEl.textContent = pkt.is_typing ? `${pkt.label} is typing...` : originalSub;
+                } else if (pkt.type === 'reaction') {
+                    renderReactions(pkt.message_id, pkt.reactions);
+                } else if (pkt.type === 'message') {
+                    if (subEl) subEl.textContent = originalSub;
                     renderMsg(pkt.message);
                 } else if (pkt.type === 'edit') {
                     const m = pkt.message;
                     const existing = document.getElementById(`msg-${m.id}`);
-                    if (existing) {
-                        existing.replaceWith(buildBubbleElement(m));
-                    }
+                    if (existing) existing.replaceWith(buildMsgGroup(m));
                 } else if (pkt.type === 'delete') {
-                    const row = document.getElementById(`msg-${pkt.message_id}`);
-                    if (row) row.remove();
+                    const grp = document.getElementById(`msg-${pkt.message_id}`);
+                    if (grp) grp.remove();
                 } else if (pkt.type === 'error') {
                     alert(pkt.error);
                 }
@@ -2498,23 +2346,20 @@
                     fd.append('image', file);
                     fd.append('caption', text);
                     fd.append('reply_to', activeReply);
+                    fd.append('view_mode', photoViewMode.value);
+                    fd.append('view_seconds', photoViewSeconds.value || '5');
                     fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
 
-                    const res = await fetch(`/upload-image/${roomName}/`, {
-                        method: 'POST',
-                        body: fd
-                    });
+                    const res = await fetch(`/upload-image/${roomName}/`, { method: 'POST', body: fd });
                     if (res.ok) {
                         const out = await res.json();
                         msgInput.value = '';
                         clearPhotoDraft();
                         clearReply();
-                        socket.send(JSON.stringify({
-                            action: 'image_uploaded',
-                            message_id: out.id
-                        }));
+                        socket.send(JSON.stringify({ action: 'image_uploaded', message_id: out.id }));
                     } else {
-                        alert('Photo upload failed.');
+                        const errJson = await res.json().catch(() => ({}));
+                        alert(errJson.error || 'Photo upload failed.');
                     }
                     return;
                 }
@@ -2540,13 +2385,17 @@
 </div>
 
 <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
     function positionNavSlider() {
         const nav = document.getElementById('floating-nav-bar');
         const slider = document.getElementById('nav-slider');
         const activeBtn = nav?.querySelector('.nav-btn.active');
         if (nav && slider && activeBtn) {
             slider.style.width = `${activeBtn.offsetWidth}px`;
-            slider.style.transform = `translateX(${activeBtn.offsetLeft - 6}px)`;
+            slider.style.transform = `translateX(${activeBtn.offsetLeft - 5}px)`;
         }
     }
 
@@ -2555,6 +2404,7 @@
         const nextTitle = btn.getAttribute('data-title');
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         positionNavSlider();
 
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active-panel'));
@@ -2587,19 +2437,19 @@
         if (box) box.classList.toggle('open');
     }
 
-    function toggleGroupBox(id) {
-        document.querySelectorAll('.collapse-panel').forEach(p => {
-            if (p.id !== id) p.classList.remove('open');
-        });
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('open');
+    function copyInviteCode() {
+        const inp = document.getElementById('group-invite-code');
+        if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value);
     }
 
-    function copyInviteLink() {
-        const inp = document.getElementById('group-invite-link');
-        if (inp && navigator.clipboard) {
-            navigator.clipboard.writeText(inp.value);
-        }
+    function openMatchModal() {
+        const m = document.getElementById('random-match-modal');
+        if (m) m.classList.add('open');
+    }
+
+    function closeMatchModal() {
+        const m = document.getElementById('random-match-modal');
+        if (m) m.classList.remove('open');
     }
 
     function openChatListPopup(roomKey, title) {
@@ -2638,11 +2488,9 @@
             timer = setTimeout(() => {
                 tile.dataset.longPressed = '1';
                 openChatListPopup(roomKey, title);
-            }, 480);
+            }, 450);
         };
-        const disarm = () => {
-            clearTimeout(timer);
-        };
+        const disarm = () => clearTimeout(timer);
 
         tile.addEventListener('mousedown', arm);
         tile.addEventListener('mouseup', disarm);

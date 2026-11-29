@@ -35,6 +35,7 @@ urlpatterns = [
     path('admin-panel/warn/', views.admin_send_warning, name='admin_send_warning'),
     path('admin-panel/bot/', views.admin_bot_dispatch, name='admin_bot_dispatch'),
     path('upload-image/<str:room_name>/', views.upload_image, name='upload_image'),
+    path('message/<int:message_id>/view-once/', views.consume_view_once, name='consume_view_once'),
     path('message/<int:message_id>/edit/', views.edit_message_post, name='edit_message_post'),
     path('download-image/<int:message_id>/', views.download_image, name='download_image'),
 ]

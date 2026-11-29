@@ -132,8 +132,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             or BlockedAccount.objects.filter(blocker=other, blocked=sender).exists()
         )
 
-    @database_sync_to_async
-    def _anon_name_for_room(self, room_name, sender):
+    def _anon_name_for_room_sync(self, room_name, sender):
         if not room_name.startswith('rnd_'):
             return sender.name, sender.initial
         sess = RandomMatchSession.objects.filter(room_slug=room_name, user=sender).order_by('-id').first()
@@ -164,15 +163,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'content': msg.content,
             'image_url': None,
             'download_url': None,
+            'view_mode': msg.view_mode,
+            'view_seconds': msg.view_seconds,
             'is_edited': False,
         }
-
-    def _anon_name_for_room_sync(self, room_name, sender):
-        if not room_name.startswith('rnd_'):
-            return sender.name, sender.initial
-        sess = RandomMatchSession.objects.filter(room_slug=room_name, user=sender).order_by('-id').first()
-        label = sess.anon_label if sess else "Anonymous"
-        return label, "A"
 
     @database_sync_to_async
     def get_message_payload(self, room_name, msg_id):
@@ -199,7 +193,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'reply_to': msg.reply_to_text,
             'content': msg.content,
             'image_url': msg.image.url if has_img else None,
-            'download_url': f"/download-image/{msg.id}/" if has_img else None,
+            'download_url': f"/download-image/{msg.id}/" if (has_img and msg.view_mode == Message.VIEW_MODE_NORMAL) else None,
+            'view_mode': msg.view_mode,
+            'view_seconds': msg.view_seconds,
             'is_edited': msg.is_edited,
         }
 
@@ -232,7 +228,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'reply_to': msg.reply_to_text,
             'content': msg.content,
             'image_url': msg.image.url if has_img else None,
-            'download_url': f"/download-image/{msg.id}/" if has_img else None,
+            'download_url': f"/download-image/{msg.id}/" if (has_img and msg.view_mode == Message.VIEW_MODE_NORMAL) else None,
+            'view_mode': msg.view_mode,
+            'view_seconds': msg.view_seconds,
             'is_edited': True,
         }
 
