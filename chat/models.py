@@ -1,6 +1,9 @@
+import random
+import string
 import uuid
 from datetime import timedelta
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import models
 from django.db.models.signals import post_save
@@ -18,8 +21,12 @@ def generate_sequential_private_id():
         next_num += 1
 
 
-def generate_invite_code():
-    return uuid.uuid4().hex[:10]
+def generate_short_invite_code():
+    chars = string.ascii_letters + string.digits
+    while True:
+        code = ''.join(random.choices(chars, k=8))
+        if not ChatRoom.objects.filter(invite_code=code).exists():
+            return code
 
 
 class SProfile(models.Model):
@@ -86,21 +93,49 @@ class SProfile(models.Model):
         return f"{self.name} ({self.private_id}) [{self.role}]"
 
 
+def sync_auth_user_for_profile(profile, raw_password=None):
+    UserModel = get_user_model()
+    username = profile.private_id.lower()
+    user = UserModel.objects.filter(email=profile.email).first() or UserModel.objects.filter(username=username).first()
+    if not user:
+        user = UserModel(username=username, email=profile.email, first_name=profile.name[:30])
+        if raw_password:
+            user.set_password(raw_password)
+        else:
+            user.password = profile.password_hash
+    else:
+        user.email = profile.email
+        user.first_name = profile.name[:30]
+        if raw_password:
+            user.set_password(raw_password)
+    if profile.is_admin:
+        user.is_staff = True
+        if profile.is_creator:
+            user.is_superuser = True
+    user.save()
+
+
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def ensure_sprofile_for_django_user(sender, instance, created, **kwargs):
-    if not created:
-        return
     email = (instance.email or f"{instance.username}@stalk.local").strip().lower()
-    if SProfile.objects.filter(email=email).exists():
-        return
-    display = instance.get_full_name().strip() or instance.username
-    p = SProfile(
-        name=display,
-        email=email,
-        password_hash=instance.password,
-        role=SProfile.ROLE_ADMIN if instance.is_superuser else SProfile.ROLE_USER,
-    )
-    p.save()
+    display = instance.get_full_name().strip() or instance.first_name.strip() or instance.username
+    is_first_profile = not SProfile.objects.exclude(role=SProfile.ROLE_BOT).exists()
+    assigned_role = SProfile.ROLE_CREATOR if (instance.is_superuser or is_first_profile) else (SProfile.ROLE_ADMIN if instance.is_staff else SProfile.ROLE_USER)
+
+    profile = SProfile.objects.filter(email=email).first()
+    if not profile:
+        profile = SProfile(
+            name=display,
+            email=email,
+            password_hash=instance.password,
+            role=assigned_role,
+        )
+        profile.save()
+    else:
+        profile.name = display
+        if assigned_role == SProfile.ROLE_CREATOR:
+            profile.role = SProfile.ROLE_CREATOR
+        profile.save(update_fields=['name', 'role'])
 
 
 class RandomMatchSession(models.Model):
@@ -170,7 +205,7 @@ class ChatRoom(models.Model):
     title = models.CharField(max_length=100)
     bio = models.TextField(blank=True, default="")
     kind = models.CharField(max_length=16, choices=KIND_CHOICES, default=KIND_GROUP)
-    invite_code = models.CharField(max_length=32, unique=True, default=generate_invite_code)
+    invite_code = models.CharField(max_length=24, unique=True, default=generate_short_invite_code)
     owner = models.ForeignKey(SProfile, related_name='owned_rooms', on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -225,6 +260,10 @@ class OfficialBotMessage(models.Model):
 
 
 class Message(models.Model):
+    VIEW_MODE_NORMAL = 'normal'
+    VIEW_MODE_ONCE = 'once'
+    VIEW_MODE_TIMED = 'timed'
+
     room_name = models.CharField(max_length=140)
     sender = models.ForeignKey(SProfile, related_name='messages', on_delete=models.CASCADE, null=True, blank=True)
     sender_name = models.CharField(max_length=100)
@@ -233,6 +272,9 @@ class Message(models.Model):
     reply_to_text = models.CharField(max_length=200, blank=True, default="")
     content = models.TextField(blank=True, default="")
     image = models.ImageField(upload_to='chat_images/', blank=True, null=True)
+    view_mode = models.CharField(max_length=16, default=VIEW_MODE_NORMAL)
+    view_seconds = models.PositiveIntegerField(default=0)
+    viewed_once = models.BooleanField(default=False)
     image_expires_at = models.DateTimeField(blank=True, null=True)
     is_edited = models.BooleanField(default=False)
     timestamp = models.DateTimeField(auto_now_add=True)
@@ -241,7 +283,7 @@ class Message(models.Model):
         ordering = ['timestamp']
 
     def save(self, *args, **kwargs):
-        if self.image and not self.image_expires_at:
+        if self.image and self.view_mode == self.VIEW_MODE_NORMAL and not self.image_expires_at:
             self.image_expires_at = timezone.now() + timedelta(hours=24)
         super().save(*args, **kwargs)
 
@@ -258,3 +300,6 @@ class Message(models.Model):
     def has_active_image(self):
         self.expire_image_if_needed()
         return bool(self.image)
+
+
+generate_invite_code = generate_short_invite_code
