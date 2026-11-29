@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('notes/post/', views.post_status_note, name='post_status_note'),
     path('', views.splash, name='splash'),
     path('auth/<str:mode>/', views.auth_page, name='auth_mode'),
     path('auth/create/submit/', views.create_account_post, name='create_account_post'),

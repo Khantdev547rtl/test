@@ -284,6 +284,21 @@ def login_post(request):
 
 
 @require_POST
+@require_POST
+def post_status_note(request):
+    active = _get_active_profile(request)
+    if active:
+        note_text = (request.POST.get('note_text') or '').strip()[:120]
+        if note_text:
+            StatusNote.objects.filter(author=active).delete()
+            StatusNote.objects.create(
+                author=active,
+                text=note_text,
+                expires_at=timezone.now() + timedelta(hours=24),
+            )
+    return redirect('/app/home/')
+
+
 def start_add_account(request):
     request.session['stalk_adding_account'] = True
     return redirect('auth_mode', mode='create')
