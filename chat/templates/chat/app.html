@@ -2653,5 +2653,212 @@
             </div>
         </div>
 
+<script>
+        let pc = null;
+        let localStream = null;
+        let inCall = false;
+        let micMuted = false;
+        let pendingOfferPayload = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let toastTimer = null;
+
+        function showInAppNotice(msg) {
+            const el = document.getElementById('ui-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function formatCallDuration(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startCallTimer() {
+            clearInterval(callTimerInterval);
+            callSeconds = 0;
+            const tEl = document.getElementById('call-modal-timer');
+            if (tEl) tEl.textContent = '00:00';
+            callTimerInterval = setInterval(() => {
+                callSeconds += 1;
+                if (tEl) tEl.textContent = formatCallDuration(callSeconds);
+            }, 1000);
+        }
+
+        function stopCallTimer() {
+            clearInterval(callTimerInterval);
+            callTimerInterval = null;
+            callSeconds = 0;
+        }
+
+        function openCallPopup(title, statusText, incomingMode) {
+            const modal = document.getElementById('voice-call-modal');
+            const titleEl = document.getElementById('call-modal-title');
+            const statusEl = document.getElementById('call-modal-status');
+            const incBox = document.getElementById('call-incoming-actions');
+            const actBox = document.getElementById('call-active-actions');
+            if (titleEl) titleEl.textContent = title;
+            if (statusEl) statusEl.textContent = statusText;
+            if (incBox) incBox.style.display = incomingMode ? 'flex' : 'none';
+            if (actBox) actBox.style.display = incomingMode ? 'none' : 'flex';
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeCallPopup() {
+            const modal = document.getElementById('voice-call-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function toggleMuteMic() {
+            if (!localStream) return;
+            micMuted = !micMuted;
+            localStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; });
+            const lbl = document.getElementById('mute-mic-label');
+            if (lbl) lbl.textContent = micMuted ? 'Unmute' : 'Mute';
+            showInAppNotice(micMuted ? 'Microphone muted' : 'Microphone unmuted');
+        }
+
+        function createPeerConnection() {
+            const conn = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            });
+            if (localStream) {
+                localStream.getTracks().forEach(t => conn.addTrack(t, localStream));
+            }
+            conn.ontrack = ev => {
+                const aud = document.getElementById('remote-voice-audio') || document.createElement('audio');
+                aud.id = 'remote-voice-audio';
+                aud.autoplay = true;
+                aud.playsInline = true;
+                aud.srcObject = ev.streams[0];
+                document.body.appendChild(aud);
+                const st = document.getElementById('call-modal-status');
+                if (st) st.textContent = 'Connected';
+            };
+            conn.onicecandidate = ev => {
+                if (ev.candidate && typeof socket !== 'undefined' && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({
+                        action: 'call_ice',
+                        private_id: myPid,
+                        payload: ev.candidate
+                    }));
+                }
+            };
+            return conn;
+        }
+
+        async function toggleVoiceCall() {
+            if (inCall) {
+                endVoiceCall(true);
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showInAppNotice('Voice call requires HTTPS or localhost.');
+                return;
+            }
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                pc = createPeerConnection();
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                if (typeof socket !== 'undefined' && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({
+                        action: 'call_offer',
+                        private_id: myPid,
+                        payload: offer
+                    }));
+                } else {
+                    showInAppNotice('WebSocket disconnected — reconnecting');
+                }
+                inCall = true;
+                micMuted = false;
+                const muteLbl = document.getElementById('mute-mic-label');
+                if (muteLbl) muteLbl.textContent = 'Mute';
+                const btnLabel = document.getElementById('voice-call-label');
+                if (btnLabel) btnLabel.textContent = 'In Call';
+                openCallPopup('Voice Call', 'Calling...', false);
+                startCallTimer();
+            } catch (err) {
+                showInAppNotice('Microphone permission blocked or unavailable.');
+            }
+        }
+
+        async function acceptIncomingCall() {
+            if (!pendingOfferPayload) return;
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                pc = createPeerConnection();
+                await pc.setRemoteDescription(new RTCSessionDescription(pendingOfferPayload));
+                const ans = await pc.createAnswer();
+                await pc.setLocalDescription(ans);
+                if (typeof socket !== 'undefined' && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({
+                        action: 'call_answer',
+                        private_id: myPid,
+                        payload: ans
+                    }));
+                }
+                pendingOfferPayload = null;
+                inCall = true;
+                const btnLabel = document.getElementById('voice-call-label');
+                if (btnLabel) btnLabel.textContent = 'In Call';
+                openCallPopup('Voice Call', 'Connected', false);
+                startCallTimer();
+            } catch (err) {
+                showInAppNotice('Could not access microphone.');
+                declineIncomingCall();
+            }
+        }
+
+        function declineIncomingCall() {
+            pendingOfferPayload = null;
+            closeCallPopup();
+            if (typeof socket !== 'undefined' && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ action: 'call_end', private_id: myPid }));
+            }
+        }
+
+        function endVoiceCall(sendSignal) {
+            inCall = false;
+            micMuted = false;
+            pendingOfferPayload = null;
+            stopCallTimer();
+            closeCallPopup();
+            if (pc) { pc.close(); pc = null; }
+            if (localStream) {
+                localStream.getTracks().forEach(t => t.stop());
+                localStream = null;
+            }
+            const btnLabel = document.getElementById('voice-call-label');
+            if (btnLabel) btnLabel.textContent = 'Voice Call';
+            if (sendSignal && typeof socket !== 'undefined' && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ action: 'call_end', private_id: myPid }));
+            }
+        }
+
+        async function handleIncomingCallSignal(pkt) {
+            if (!pkt || pkt.sender_id === myPid) return;
+            if (pkt.signal_type === 'call_offer') {
+                pendingOfferPayload = pkt.payload;
+                openCallPopup('Incoming Voice Call', 'Tap Accept to start talking', true);
+            } else if (pkt.signal_type === 'call_answer' && pc) {
+                await pc.setRemoteDescription(new RTCSessionDescription(pkt.payload));
+                const st = document.getElementById('call-modal-status');
+                if (st) st.textContent = 'Connected';
+            } else if (pkt.signal_type === 'call_ice' && pc && pkt.payload) {
+                try { await pc.addIceCandidate(new RTCIceCandidate(pkt.payload)); } catch (e) {}
+            } else if (pkt.signal_type === 'call_end') {
+                showInAppNotice('Call ended');
+                endVoiceCall(false);
+            }
+        }
+</script>
 </body>
 </html>
