@@ -898,6 +898,61 @@
             }
         }
 
+    
+        .call-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 13, 16, 0.68);
+            backdrop-filter: blur(8px);
+            z-index: 95;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .call-modal-backdrop.open {
+            display: flex;
+        }
+        .call-modal-card {
+            width: 100%;
+            max-width: 340px;
+            border-radius: 26px;
+            background: var(--bg-surface);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-shadow);
+            padding: 22px 18px;
+            text-align: center;
+            animation: popInSmall 0.2s var(--spring);
+        }
+        .call-timer {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 6px 0 14px 0;
+        }
+        .ui-toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-12px);
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-shadow);
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s var(--ease-ios), transform 0.25s var(--spring);
+        }
+        .ui-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
     </style>
 </head>
 <body data-theme="{{ theme|default:'light' }}">
@@ -2393,7 +2448,7 @@
                 } else if (pkt.type === 'call_signal') {
                     handleIncomingCallSignal(pkt);
                 } else if (pkt.type === 'error') {
-                    alert(pkt.error);
+                    showInAppNotice(pkt.error || 'Action blocked.');
                 }
             };
 
@@ -2419,7 +2474,7 @@
                         socket.send(JSON.stringify({ action: 'image_uploaded', message_id: out.id }));
                     } else {
                         const errJson = await res.json().catch(() => ({}));
-                        alert(errJson.error || 'Photo upload failed.');
+                        showInAppNotice(errJson.error || 'Photo upload failed.');
                     }
                     return;
                 }
@@ -2566,5 +2621,37 @@
     window.addEventListener('load', positionNavSlider);
     window.addEventListener('resize', positionNavSlider);
 </script>
+
+        <div class="ui-toast" id="ui-toast"></div>
+
+        <div class="call-modal-backdrop" id="voice-call-modal">
+            <div class="call-modal-card" onclick="event.stopPropagation();">
+                <div class="avatar-circle avatar-lg" style="margin: 0 auto 10px auto; animation: none;">
+                    <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <div style="font-size: 17px; font-weight: 700;" id="call-modal-title">Voice Call</div>
+                <div class="muted" id="call-modal-status" style="margin-top: 4px;">Connecting audio...</div>
+                <div class="call-timer" id="call-modal-timer">00:00</div>
+
+                <div class="row-gap" id="call-incoming-actions" style="display: none; justify-content: center; margin-bottom: 10px;">
+                    <button type="button" class="btn btn-accent btn-sm" onclick="acceptIncomingCall()">
+                        <i class="fa-solid fa-phone"></i> Accept
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="declineIncomingCall()">
+                        <i class="fa-solid fa-phone-slash"></i> Decline
+                    </button>
+                </div>
+
+                <div class="row-gap" id="call-active-actions" style="justify-content: center;">
+                    <button type="button" class="btn btn-sm" id="mute-mic-btn" onclick="toggleMuteMic()">
+                        <i class="fa-solid fa-microphone"></i> <span id="mute-mic-label">Mute</span>
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="endVoiceCall(true)">
+                        <i class="fa-solid fa-phone-slash"></i> Hang Up
+                    </button>
+                </div>
+            </div>
+        </div>
+
 </body>
 </html>
