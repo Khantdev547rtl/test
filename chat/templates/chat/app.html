@@ -880,6 +880,24 @@
             text-decoration: none;
             color: var(--text-main);
         }
+    
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+        }
+        ::view-transition-new(root) {
+            animation: revealCircleFromBtn 0.55s var(--ease-ios) forwards;
+        }
+        @keyframes revealCircleFromBtn {
+            from {
+                clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            }
+            to {
+                clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            }
+        }
+
     </style>
 </head>
 <body data-theme="{{ theme|default:'light' }}">
@@ -1801,6 +1819,11 @@
                     </div>
                 {% endif %}
 
+                
+                <button type="button" class="btn btn-sm" id="voice-call-btn" onclick="toggleVoiceCall()">
+                    <i class="fa-solid fa-phone"></i> <span id="voice-call-label">Voice Call</span>
+                </button>
+
                 <a href="{% url 'tab_view' 'home' %}" class="btn btn-sm">
                     <i class="fa-solid fa-arrow-left"></i> Back
                 </a>
@@ -2367,6 +2390,8 @@
                 } else if (pkt.type === 'delete') {
                     const grp = document.getElementById(`msg-${pkt.message_id}`);
                     if (grp) grp.remove();
+                } else if (pkt.type === 'call_signal') {
+                    handleIncomingCallSignal(pkt);
                 } else if (pkt.type === 'error') {
                     alert(pkt.error);
                 }
