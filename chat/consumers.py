@@ -1,245 +1,210 @@
 import json
-from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
-from .models import BlockedAccount, ChatPrefs, Message, RandomMatchSession, SProfile
+from channels.db import database_sync_to_async
+from .models import Message, SProfile
 
 
-class ChatConsumer(AsyncWebsocketConsumer):
+class StalkChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.room_name = self.scope['url_route']['kwargs']['room_name']
-        self.room_group_name = f'stalk_{self.room_name}'
+        self.room_group_name = f"stalk_{self.room_name}"
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
 
     async def disconnect(self, close_code):
         await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
 
-    async def receive(self, text_data):
+    async def receive(self, text_data=None, bytes_data=None):
+        if not text_data:
+            return
         data = json.loads(text_data)
         action = data.get('action', 'message')
+        pid = (data.get('private_id') or '').strip()
 
-        if action == 'edit':
+        if action == 'typing':
+            profile = await self._get_profile(pid)
+            label = profile.name if profile else 'Someone'
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    'type': 'chat_typing',
+                    'private_id': pid,
+                    'label': label,
+                    'is_typing': bool(data.get('is_typing')),
+                },
+            )
+            return
+
+        if action == 'react':
             msg_id = data.get('message_id')
-            new_text = (data.get('content') or '').strip()
-            requester_pid = (data.get('private_id') or '').strip()
-            if msg_id and requester_pid:
-                payload = await self.edit_message(self.room_name, msg_id, requester_pid, new_text)
-                if payload:
+            emoji = (data.get('emoji') or '').strip()
+            if msg_id and emoji:
+                reactions = await self._toggle_reaction(msg_id, emoji)
+                if reactions is not None:
                     await self.channel_layer.group_send(
                         self.room_group_name,
                         {
-                            'type': 'msg_edited',
-                            'payload': payload,
-                        }
+                            'type': 'chat_reaction',
+                            'message_id': int(msg_id),
+                            'reactions': reactions,
+                        },
                     )
             return
 
         if action == 'delete':
             msg_id = data.get('message_id')
-            requester_pid = (data.get('private_id') or '').strip()
-            ok = await self.delete_own_message(msg_id, requester_pid)
-            if ok:
+            deleted = await self._delete_message(msg_id, pid)
+            if deleted:
                 await self.channel_layer.group_send(
                     self.room_group_name,
-                    {
-                        'type': 'msg_deleted',
-                        'message_id': msg_id,
-                    }
+                    {'type': 'chat_delete', 'message_id': int(msg_id)},
+                )
+            return
+
+        if action == 'edit':
+            msg_id = data.get('message_id')
+            new_text = (data.get('content') or '').strip()
+            payload = await self._edit_message(msg_id, pid, new_text)
+            if payload:
+                await self.channel_layer.group_send(
+                    self.room_group_name,
+                    {'type': 'chat_edit', 'message': payload},
                 )
             return
 
         if action == 'image_uploaded':
             msg_id = data.get('message_id')
-            payload = await self.get_message_payload(self.room_name, msg_id)
+            payload = await self._serialize_message_by_id(msg_id)
             if payload:
                 await self.channel_layer.group_send(
                     self.room_group_name,
-                    {
-                        'type': 'new_msg',
-                        'payload': payload,
-                    }
+                    {'type': 'chat_message', 'message': payload},
                 )
             return
 
-        text = (data.get('message') or '').strip()
-        sender_pid = (data.get('private_id') or '').strip()
+        if action in ('call_offer', 'call_answer', 'call_ice', 'call_end'):
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    'type': 'call_signal',
+                    'signal_type': action,
+                    'sender_id': pid,
+                    'payload': data.get('payload'),
+                },
+            )
+            return
+
+        content = (data.get('message') or '').strip()
         reply_to = (data.get('reply_to') or '').strip()[:200]
-        if not text or not sender_pid:
+        if not content:
             return
+        payload = await self._create_message(pid, content, reply_to)
+        if payload:
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {'type': 'chat_message', 'message': payload},
+            )
 
-        sender = await self.get_sender(sender_pid)
-        if not sender:
-            return
+    async def chat_message(self, event):
+        await self.send(text_data=json.dumps({'type': 'message', 'message': event['message']}))
 
-        if sender.is_banned:
-            await self.send(text_data=json.dumps({
-                'type': 'error',
-                'error': 'Your account is suspended.'
-            }))
-            return
-
-        if await self.is_blocked_dm(self.room_name, sender):
-            await self.send(text_data=json.dumps({
-                'type': 'error',
-                'error': 'Direct messaging is unavailable because of a block.'
-            }))
-            return
-
-        payload = await self.create_message(self.room_name, sender, text, reply_to)
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            {
-                'type': 'new_msg',
-                'payload': payload,
-            }
-        )
-
-    async def new_msg(self, event):
+    async def chat_typing(self, event):
         await self.send(text_data=json.dumps({
-            'type': 'message',
-            'message': event['payload'],
+            'type': 'typing',
+            'private_id': event['private_id'],
+            'label': event['label'],
+            'is_typing': event['is_typing'],
         }))
 
-    async def msg_edited(self, event):
+    async def chat_reaction(self, event):
         await self.send(text_data=json.dumps({
-            'type': 'edit',
-            'message': event['payload'],
-        }))
-
-    async def msg_deleted(self, event):
-        await self.send(text_data=json.dumps({
-            'type': 'delete',
+            'type': 'reaction',
             'message_id': event['message_id'],
+            'reactions': event['reactions'],
+        }))
+
+    async def chat_edit(self, event):
+        await self.send(text_data=json.dumps({'type': 'edit', 'message': event['message']}))
+
+    async def chat_delete(self, event):
+        await self.send(text_data=json.dumps({'type': 'delete', 'message_id': event['message_id']}))
+
+    async def call_signal(self, event):
+        await self.send(text_data=json.dumps({
+            'type': 'call_signal',
+            'signal_type': event['signal_type'],
+            'sender_id': event['sender_id'],
+            'payload': event['payload'],
         }))
 
     @database_sync_to_async
-    def get_sender(self, pid):
+    def _get_profile(self, pid):
         return SProfile.objects.filter(private_id=pid).first()
 
     @database_sync_to_async
-    def is_blocked_dm(self, room_name, sender):
-        if not room_name.startswith('dm_'):
-            return False
-        parts = room_name.split('_')
-        if len(parts) < 3:
-            return False
-        other_pid = parts[2] if parts[1] == sender.private_id else parts[1]
-        other = SProfile.objects.filter(private_id=other_pid).first()
-        if not other:
-            return False
-        return (
-            BlockedAccount.objects.filter(blocker=sender, blocked=other).exists()
-            or BlockedAccount.objects.filter(blocker=other, blocked=sender).exists()
-        )
-
-    def _anon_name_for_room_sync(self, room_name, sender):
-        if not room_name.startswith('rnd_'):
-            return sender.name, sender.initial
-        sess = RandomMatchSession.objects.filter(room_slug=room_name, user=sender).order_by('-id').first()
-        label = sess.anon_label if sess else "Anonymous"
-        return label, "A"
-
-    @database_sync_to_async
-    def create_message(self, room_name, sender, text, reply_to):
-        disp_name, disp_init = self._anon_name_for_room_sync(room_name, sender)
+    def _create_message(self, pid, content, reply_to):
+        profile = SProfile.objects.filter(private_id=pid).first()
+        if not profile or profile.is_banned:
+            return None
         msg = Message.objects.create(
-            room_name=room_name,
-            sender=sender,
-            sender_name=sender.name,
-            sender_private_id=sender.private_id,
-            sender_role=sender.role,
+            room_name=self.room_name,
+            sender=profile,
+            sender_name=profile.name,
+            sender_private_id=profile.private_id,
+            sender_role=profile.role,
             reply_to_text=reply_to,
-            content=text,
+            content=content,
         )
-        ChatPrefs.objects.filter(room_key=room_name).update(is_hidden=False)
-        return {
-            'id': msg.id,
-            'sender_name': disp_name,
-            'sender_initial': disp_init,
-            'sender_avatar_url': None if room_name.startswith('rnd_') else (sender.avatar.url if sender.avatar else None),
-            'sender_private_id': msg.sender_private_id,
-            'sender_role': 'user' if room_name.startswith('rnd_') else msg.sender_role,
-            'reply_to': msg.reply_to_text,
-            'content': msg.content,
-            'image_url': None,
-            'download_url': None,
-            'view_mode': msg.view_mode,
-            'view_seconds': msg.view_seconds,
-            'is_edited': False,
-        }
+        return self._serialize(msg, profile)
 
     @database_sync_to_async
-    def get_message_payload(self, room_name, msg_id):
+    def _serialize_message_by_id(self, msg_id):
         msg = Message.objects.filter(id=msg_id).select_related('sender').first()
         if not msg:
             return None
-        has_img = msg.has_active_image
-        if msg.sender and room_name.startswith('rnd_'):
-            disp_name, disp_init = self._anon_name_for_room_sync(room_name, msg.sender)
-            av_url = None
-            role_out = 'user'
-        else:
-            disp_name = msg.sender_name
-            disp_init = msg.sender.initial if msg.sender else (msg.sender_name[:1].upper() or "S")
-            av_url = msg.sender.avatar.url if (msg.sender and msg.sender.avatar) else None
-            role_out = msg.sender_role
-        return {
-            'id': msg.id,
-            'sender_name': disp_name,
-            'sender_initial': disp_init,
-            'sender_avatar_url': av_url,
-            'sender_private_id': msg.sender_private_id,
-            'sender_role': role_out,
-            'reply_to': msg.reply_to_text,
-            'content': msg.content,
-            'image_url': msg.image.url if has_img else None,
-            'download_url': f"/download-image/{msg.id}/" if (has_img and msg.view_mode == Message.VIEW_MODE_NORMAL) else None,
-            'view_mode': msg.view_mode,
-            'view_seconds': msg.view_seconds,
-            'is_edited': msg.is_edited,
-        }
+        return self._serialize(msg, msg.sender)
 
     @database_sync_to_async
-    def edit_message(self, room_name, msg_id, requester_pid, new_text):
-        msg = Message.objects.filter(id=msg_id).select_related('sender').first()
-        if not msg or msg.sender_private_id != requester_pid:
+    def _toggle_reaction(self, msg_id, emoji):
+        msg = Message.objects.filter(id=msg_id).first()
+        if not msg:
+            return None
+        rx = dict(msg.reactions_json or {})
+        rx[emoji] = int(rx.get(emoji, 0)) + 1
+        msg.reactions_json = rx
+        msg.save(update_fields=['reactions_json'])
+        return rx
+
+    @database_sync_to_async
+    def _edit_message(self, msg_id, pid, new_text):
+        msg = Message.objects.filter(id=msg_id, sender_private_id=pid).first()
+        if not msg:
             return None
         if new_text:
             msg.content = new_text
         msg.is_edited = True
-        msg.save(update_fields=['content', 'is_edited'])
-        has_img = msg.has_active_image
-        if msg.sender and room_name.startswith('rnd_'):
-            disp_name, disp_init = self._anon_name_for_room_sync(room_name, msg.sender)
-            av_url = None
-            role_out = 'user'
-        else:
-            disp_name = msg.sender_name
-            disp_init = msg.sender.initial if msg.sender else (msg.sender_name[:1].upper() or "S")
-            av_url = msg.sender.avatar.url if (msg.sender and msg.sender.avatar) else None
-            role_out = msg.sender_role
-        return {
-            'id': msg.id,
-            'sender_name': disp_name,
-            'sender_initial': disp_init,
-            'sender_avatar_url': av_url,
-            'sender_private_id': msg.sender_private_id,
-            'sender_role': role_out,
-            'reply_to': msg.reply_to_text,
-            'content': msg.content,
-            'image_url': msg.image.url if has_img else None,
-            'download_url': f"/download-image/{msg.id}/" if (has_img and msg.view_mode == Message.VIEW_MODE_NORMAL) else None,
-            'view_mode': msg.view_mode,
-            'view_seconds': msg.view_seconds,
-            'is_edited': True,
-        }
+        msg.save()
+        return self._serialize(msg, msg.sender)
 
     @database_sync_to_async
-    def delete_own_message(self, msg_id, requester_pid):
-        msg = Message.objects.filter(id=msg_id).first()
-        if not msg or msg.sender_private_id != requester_pid:
-            return False
-        if msg.image:
-            msg.image.delete(save=False)
-        msg.delete()
-        return True
+    def _delete_message(self, msg_id, pid):
+        deleted, _ = Message.objects.filter(id=msg_id, sender_private_id=pid).delete()
+        return deleted > 0
+
+    def _serialize(self, msg, profile):
+        has_img = msg.has_active_image
+        return {
+            'id': msg.id,
+            'sender_private_id': msg.sender_private_id,
+            'sender_name': msg.sender_name,
+            'sender_initial': (profile.initial if profile else (msg.sender_name[:1] or 'S').upper()),
+            'sender_avatar_url': (profile.avatar.url if (profile and profile.avatar) else ''),
+            'content': msg.content,
+            'reply_to': msg.reply_to_text,
+            'image_url': (msg.image.url if has_img else ''),
+            'download_url': (f"/download-image/{msg.id}/" if has_img else ''),
+            'view_mode': msg.view_mode,
+            'view_seconds': msg.view_seconds,
+            'is_edited': msg.is_edited,
+            'reactions': msg.reactions_json or {},
+        }

@@ -145,10 +145,13 @@ def sync_auth_user_for_profile(profile, raw_password=None):
             user.first_name = profile.name[:30]
             if raw_password:
                 user.set_password(raw_password)
-        if profile.is_admin:
+        if profile.role in ('admin', 'creator') or profile.is_admin:
             user.is_staff = True
-            if profile.is_creator:
+            if profile.role == 'creator' or profile.is_creator:
                 user.is_superuser = True
+        else:
+            user.is_staff = False
+            user.is_superuser = False
         user.save()
     finally:
         _sync_local.active = False
