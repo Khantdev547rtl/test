@@ -89,6 +89,8 @@ class StalkChatConsumer(AsyncWebsocketConsumer):
                     'type': 'call_signal',
                     'signal_type': action,
                     'sender_id': pid,
+                    'target_id': (data.get('target_id') or '').strip(),
+                    'is_group': bool(data.get('is_group')),
                     'payload': data.get('payload'),
                 },
             )
@@ -134,6 +136,8 @@ class StalkChatConsumer(AsyncWebsocketConsumer):
             'type': 'call_signal',
             'signal_type': event['signal_type'],
             'sender_id': event['sender_id'],
+            'target_id': event.get('target_id', ''),
+            'is_group': event.get('is_group', False),
             'payload': event['payload'],
         }))
 
@@ -144,7 +148,7 @@ class StalkChatConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def _create_message(self, pid, content, reply_to):
         profile = SProfile.objects.filter(private_id=pid).first()
-        if not profile or profile.is_banned:
+        if not profile or getattr(profile, 'is_banned', False):
             return None
         msg = Message.objects.create(
             room_name=self.room_name,
@@ -192,19 +196,19 @@ class StalkChatConsumer(AsyncWebsocketConsumer):
         return deleted > 0
 
     def _serialize(self, msg, profile):
-        has_img = msg.has_active_image
+        has_img = getattr(msg, 'has_active_image', bool(getattr(msg, 'image', None)))
         return {
             'id': msg.id,
             'sender_private_id': msg.sender_private_id,
             'sender_name': msg.sender_name,
-            'sender_initial': (profile.initial if profile else (msg.sender_name[:1] or 'S').upper()),
-            'sender_avatar_url': (profile.avatar.url if (profile and profile.avatar) else ''),
+            'sender_initial': ((getattr(profile, 'initial', '') or msg.sender_name[:1] or 'S')).upper(),
+            'sender_avatar_url': (profile.avatar.url if (profile and getattr(profile, 'avatar', None)) else ''),
             'content': msg.content,
-            'reply_to': msg.reply_to_text,
-            'image_url': (msg.image.url if has_img else ''),
+            'reply_to': getattr(msg, 'reply_to_text', ''),
+            'image_url': (msg.image.url if (has_img and getattr(msg, 'image', None)) else ''),
             'download_url': (f"/download-image/{msg.id}/" if has_img else ''),
-            'view_mode': msg.view_mode,
-            'view_seconds': msg.view_seconds,
-            'is_edited': msg.is_edited,
-            'reactions': msg.reactions_json or {},
+            'view_mode': getattr(msg, 'view_mode', 'normal'),
+            'view_seconds': getattr(msg, 'view_seconds', 0),
+            'is_edited': getattr(msg, 'is_edited', False),
+            'reactions': getattr(msg, 'reactions_json', None) or {},
         }

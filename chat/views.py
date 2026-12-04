@@ -1211,3 +1211,106 @@ def download_image(request, message_id):
     if not msg or not msg.has_active_image or msg.view_mode != Message.VIEW_MODE_NORMAL:
         raise Http404("Image unavailable or expired.")
     return FileResponse(msg.image.open('rb'), as_attachment=True, filename=msg.image.name.split('/')[-1])
+
+
+import json
+from django.http import JsonResponse
+from django.contrib.auth.models import User
+from django.views.decorators.http import require_POST
+from .models import SProfile, Message
+
+
+@require_POST
+def admin_control_action(request):
+    actor_pid = (request.POST.get('actor_pid') or '').strip()
+    actor = SProfile.objects.filter(private_id=actor_pid).first()
+    if not actor or getattr(actor, 'role', '') not in ('admin', 'creator'):
+        return JsonResponse({'ok': False, 'error': 'Admin or Creator permission required.'}, status=403)
+
+    op = (request.POST.get('op') or '').strip()
+    target_pid = (request.POST.get('target_pid') or '').strip()
+    target = SProfile.objects.filter(private_id=target_pid).first() if target_pid else None
+
+    if op == 'broadcast':
+        title = (request.POST.get('title') or 'Admin Notice').strip()[:80]
+        body = (request.POST.get('body') or '').strip()
+        mode = (request.POST.get('mode') or 'single').strip()
+        raw_targets = (request.POST.get('targets') or '').strip()
+        if not body:
+            return JsonResponse({'ok': False, 'error': 'Broadcast message is required.'}, status=400)
+
+        if mode == 'all':
+            recipients = list(SProfile.objects.exclude(private_id=actor.private_id))
+        else:
+            pids = [p.strip() for p in raw_targets.replace(',', ' ').split() if p.strip()]
+            recipients = list(SProfile.objects.filter(private_id__in=pids))
+
+        sent_count = 0
+        for r in recipients:
+            pair = sorted([actor.private_id, r.private_id])
+            room_id = f"dm_{pair[0]}_{pair[1]}"
+            Message.objects.create(
+                room_name=room_id,
+                sender=actor,
+                sender_name=actor.name,
+                sender_private_id=actor.private_id,
+                sender_role=actor.role,
+                content=f"[{title}] {body}",
+            )
+            sent_count += 1
+        return JsonResponse({'ok': True, 'sent': sent_count})
+
+    if not target:
+        return JsonResponse({'ok': False, 'error': 'Target user not found.'}, status=404)
+
+    if op == 'set_role':
+        new_role = (request.POST.get('role') or 'user').strip()
+        if new_role not in ('user', 'admin', 'creator'):
+            new_role = 'user'
+        target.role = new_role
+        target.save()
+    elif op == 'toggle_ban':
+        target.is_banned = not bool(getattr(target, 'is_banned', False))
+        target.save(update_fields=['is_banned'])
+    elif op == 'edit_profile':
+        new_name = (request.POST.get('name') or '').strip()
+        new_bio = (request.POST.get('bio') or '').strip()
+        if new_name:
+            target.name = new_name[:80]
+        if hasattr(target, 'bio'):
+            target.bio = new_bio[:240]
+        target.save()
+    elif op == 'reset_password':
+        new_pw = (request.POST.get('password') or '').strip()
+        if len(new_pw) < 4:
+            return JsonResponse({'ok': False, 'error': 'Password must be at least 4 characters.'}, status=400)
+        uname = getattr(target, 'username', '') or target.private_id
+        u = User.objects.filter(username=uname).first()
+        if not u:
+            u = User.objects.create_user(username=uname, password=new_pw)
+        else:
+            u.set_password(new_pw)
+        if getattr(target, 'role', '') in ('admin', 'creator'):
+            u.is_staff = True
+            u.is_superuser = (target.role == 'creator')
+        else:
+            u.is_staff = False
+            u.is_superuser = False
+        u.save()
+    elif op == 'delete_user':
+        uname = getattr(target, 'username', '') or target.private_id
+        User.objects.filter(username=uname).delete()
+        target.delete()
+        return JsonResponse({'ok': True, 'deleted': target_pid})
+    else:
+        return JsonResponse({'ok': False, 'error': 'Unknown operation.'}, status=400)
+
+    return JsonResponse({
+        'ok': True,
+        'user': {
+            'private_id': target.private_id,
+            'name': target.name,
+            'role': getattr(target, 'role', 'user'),
+            'is_banned': bool(getattr(target, 'is_banned', False)),
+        },
+    })

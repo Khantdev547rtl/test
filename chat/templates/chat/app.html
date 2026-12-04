@@ -953,6 +953,94 @@
             transform: translateX(-50%) translateY(0);
         }
 
+    
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .home-scroll-wrap, .app-shell, .main-content, .chat-messages {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .disappear-blurred {
+            filter: blur(18px) saturate(1.1);
+            transform: scale(1.03);
+            transition: filter 0.35s var(--ease-ios), transform 0.35s var(--ease-ios);
+        }
+        .disappear-blurred.revealed {
+            filter: blur(0px);
+            transform: scale(1);
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+        }
+        ::view-transition-new(root) {
+            animation: revealCircleFromBtn 0.55s var(--ease-ios) forwards;
+        }
+        @keyframes revealCircleFromBtn {
+            from {
+                clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            }
+            to {
+                clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 50%));
+            }
+        }
+        .call-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 13, 16, 0.72);
+            backdrop-filter: blur(10px);
+            z-index: 95;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .call-modal-backdrop.open {
+            display: flex;
+        }
+        .call-modal-card {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 26px;
+            background: var(--bg-surface);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-shadow);
+            padding: 22px 18px;
+            text-align: center;
+            animation: popInSmall 0.2s var(--spring);
+        }
+        .call-timer {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 6px 0 14px 0;
+        }
+        .ui-toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-12px);
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--ios26-border);
+            box-shadow: var(--ios26-shadow);
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s var(--ease-ios), transform 0.25s var(--spring);
+        }
+        .ui-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
     </style>
 </head>
 <body data-theme="{{ theme|default:'light' }}">
